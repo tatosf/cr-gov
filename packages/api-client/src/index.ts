@@ -16,11 +16,11 @@ export type FiltroContratos = NonNullable<operations["contratos_compras_contrato
 export class ApiError extends Error {}
 
 /** Typed client for services/govend. */
-export function createClient(baseUrl: string) {
+export function createClient(baseUrl: string, headers: Record<string, string> = {}) {
   async function request(path: string, query: object = {}): Promise<Response> {
     const url = new URL(path, baseUrl);
     for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
-    const res = await fetch(url);
+    const res = await fetch(url, { headers });
     if (!res.ok) throw new ApiError(`HTTP ${res.status} from ${url}`);
     return res;
   }

@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable
 from decimal import Decimal
+from typing import Any
 
 from psycopg import Connection, Cursor
 from sources.asamblea import Assembly
@@ -12,7 +13,7 @@ from sources.sicop import AwardLine
 from sources.text import slug
 
 
-def _copy(cur: Cursor, table: str, columns: str, rows: Iterable[tuple]) -> None:
+def _copy(cur: Cursor, table: str, columns: str, rows: Iterable[tuple[Any, ...]]) -> None:
     with cur.copy(f"copy crgov.{table} ({columns}) from stdin") as copy:
         for row in rows:
             copy.write_row(row)
@@ -26,7 +27,7 @@ def save_awards(conn: Connection, lines: list[AwardLine]) -> None:
     for cedula, name in institutions.items():
         base = slug(name)
         slugs[f"{base}-{cedula}" if base in slugs else base] = cedula
-    groups: dict[tuple, list] = {}
+    groups: dict[tuple[Any, ...], list[Any]] = {}
     for x in lines:
         key = (x.procedimiento, x.proveedor_cedula, x.institucion_cedula, x.descripcion, x.tipo, x.fecha)
         total = groups.setdefault(key, [Decimal(0), 0])
@@ -61,7 +62,10 @@ def save_assembly(conn: Connection, data: Assembly) -> None:
         _copy(cur, "leyes", "numero, titulo, resumen, vigencia", laws)
         cur.execute("delete from crgov.vetos")
         _copy(
-            cur, "vetos", "expediente, fecha, tema, url", ((v.expediente, v.fecha, v.tema, v.url) for v in data.vetos)
+            cur,
+            "vetos",
+            "expediente, fecha, subido, tema, url",
+            ((v.expediente, v.fecha, v.subido, v.tema, v.url) for v in data.vetos),
         )
 
 

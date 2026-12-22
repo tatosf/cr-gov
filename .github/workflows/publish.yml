@@ -11,9 +11,7 @@ on:
     branches: [main]
     paths: [services/**, libs/**, packages/**, pnpm-lock.yaml, uv.lock]
 
-permissions:
-  contents: read
-  actions: write
+permissions: {}
 
 concurrency: publish
 
@@ -21,30 +19,42 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    permissions:
+      contents: read
+      actions: write # only to keep the schedule enabled
     steps:
+      # Each secret goes only to the steps that need it, not to installs or third-party actions.
       - name: Check secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           test -n "$DATABASE_URL" || { echo "::error::Missing DATABASE_URL secret. See README."; exit 1; }
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: extractions/setup-just@v3
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3.1.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 11
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
       - run: uv sync --locked && pnpm install --frozen-lockfile
       - run: just migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Update data
         id: update
         if: github.event_name != 'push'
         continue-on-error: true
         run: just update
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - run: just build
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - run: just deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

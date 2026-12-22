@@ -2,7 +2,7 @@ import type { Presupuesto } from "@cr-gov/api-client";
 import { nombreCorto, sumar } from "@/lib/nombres";
 import { colones, numero } from "@/lib/formato";
 
-/** El presupuesto completo como una sola franja: cada bloque mide lo que recibe. */
+/** The whole budget as one strip: each block is as wide as its share. */
 export function Franja({ presupuesto }: { presupuesto: Presupuesto }) {
   const orden = presupuesto.instituciones;
   const total = sumar(presupuesto, "aprobado");

@@ -1,7 +1,7 @@
 import { colones, fecha, numero } from "@/lib/formato";
 import type { Punto } from "@cr-gov/api-client";
 
-/** Columnas mensuales. Un mes sin datos en la fuente se marca, no se dibuja como cero. */
+/** Monthly columns. A month missing in the source is marked, not drawn as zero. */
 export function Columnas({ meses }: { meses: { mes: string; monto: number; lineas: number }[] }) {
   const max = Math.max(...meses.map((m) => m.monto));
   const anios = [...new Set(meses.map((m) => m.mes.slice(0, 4)))];
@@ -44,9 +44,10 @@ const GOBIERNOS = [
   { desde: 2014, nombre: "Solís" },
   { desde: 2018, nombre: "Alvarado" },
   { desde: 2022, nombre: "Chaves" },
+  { desde: 2026, nombre: "Fernández" },
 ];
 
-/** Línea anual con los cambios de gobierno marcados. */
+/** Yearly line with each change of government marked. */
 export function Linea({ titulo, nota, serie, unidad = " %" }: { titulo: string; nota: string; serie: Punto[]; unidad?: string }) {
   const puntos = serie.filter((p) => p.anio >= 2010);
   const valores = puntos.map((p) => p.valor);

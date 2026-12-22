@@ -1029,9 +1029,21 @@
       "title": "Expediente"
      },
      "fecha": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha"
+     },
+     "subido": {
       "type": "string",
       "format": "date",
-      "title": "Fecha"
+      "title": "Subido"
      },
      "tema": {
       "anyOf": [
@@ -1053,6 +1065,7 @@
     "required": [
      "expediente",
      "fecha",
+     "subido",
      "tema",
      "url"
     ],

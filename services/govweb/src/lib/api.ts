@@ -1,9 +1,9 @@
 import { createClient } from "@cr-gov/api-client";
 
-const cliente = createClient(process.env.API_URL ?? "http://127.0.0.1:8000");
+// Next.js keeps responses between builds and would publish old data. A header that changes makes it ask again.
+const cliente = createClient(process.env.API_URL ?? "http://127.0.0.1:8000", { "x-build": process.env.BUILD_ID ?? "dev" });
 
-// El sitio se genera completo al compilar: cada respuesta se pide una sola vez por proceso.
-// En desarrollo se vuelve a pedir siempre.
+// The whole site is generated at build time, so each response is requested once per process. Development always asks again.
 function una<T>(pedir: () => Promise<T>): () => Promise<T> {
   let guardada: Promise<T> | undefined;
   return () => (process.env.NODE_ENV === "production" ? (guardada ??= pedir()) : pedir());

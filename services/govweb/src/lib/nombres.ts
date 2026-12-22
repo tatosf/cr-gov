@@ -1,6 +1,6 @@
 import type { Compras, Presupuesto } from "@cr-gov/api-client";
 
-/** Nombres cortos para gráficos, por código de título presupuestario. */
+/** Short names for charts, by budget title code. */
 const CORTOS: Record<string, string> = {
   "205": "Seguridad",
   "206": "Hacienda",

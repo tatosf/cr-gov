@@ -5,7 +5,12 @@ requires-python = ">=3.12"
 dependencies = ["govend", "sources"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.14", "httpx>=0.28"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.14",
+    "httpx>=0.28",
+    "mypy>=1.18",
+]
 
 [tool.uv]
 package = false
@@ -22,6 +27,11 @@ line-length = 120
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+files = ["services/govend/src", "libs/sources/src"]
+strict = true
+untyped_calls_exclude = ["pymupdf"]
 
 [tool.pytest.ini_options]
 testpaths = ["libs", "services/govend"]

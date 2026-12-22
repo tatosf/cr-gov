@@ -42,7 +42,7 @@ export default async function Inicio() {
         titulo={`En ${actual.anio}, el Estado adjudicó ${colones(actual.monto)} por medio de SICOP`}
         intro={
           <p>
-            El mes más alto fue {fecha(pico.mes)}. El contrato más grande de ese mes: {mayor.proveedor}, por {colones(mayor.monto)}, con el{" "}
+            El mes más alto fue {fecha(pico.mes)}. El contrato más grande de ese mes: {mayor.proveedor}, por {colones(mayor.monto)}, adjudicado por{" "}
             {mayor.institucion}.
           </p>
         }
@@ -78,7 +78,7 @@ export default async function Inicio() {
             </ul>
             <p className="mt-6">
               <Link href="/asamblea" className="enlace">
-                Ver a las 57 personas diputadas
+                Ver a las {asamblea.diputados.length} personas diputadas
               </Link>
             </p>
           </section>

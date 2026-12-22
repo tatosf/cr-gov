@@ -2,10 +2,11 @@
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 import pymupdf
 
-from .http import fetch, require
+from .http import SourceError, fetch, require
 
 # Each December: add the new law here.
 LAWS = {
@@ -49,7 +50,7 @@ def _title(name: str) -> str:
     return " ".join(w if i and w in _MINOR else w[0].upper() + w[1:] for i, w in enumerate(words))
 
 
-def _triples(page) -> list[list[int]]:
+def _triples(page: Any) -> list[list[int]]:
     """Rows with three aligned amounts: spent, authorized and approved."""
     rows: dict[int, list[tuple[float, int]]] = {}
     for x0, y0, _, _, word, *_ in page.get_text("words"):
@@ -59,7 +60,7 @@ def _triples(page) -> list[list[int]]:
 
 
 def parse_budget(pdf: bytes, year: int, law: str, url: str) -> Budget:
-    doc = pymupdf.open(stream=pdf, filetype="pdf")
+    doc: Any = pymupdf.open(stream=pdf, filetype="pdf")
     names: dict[str, str] = {}
     totals: dict[str, int] = {}
     amounts: dict[str, list[int]] = {}
@@ -79,15 +80,17 @@ def parse_budget(pdf: bytes, year: int, law: str, url: str) -> Budget:
     require(not missing, f"Budget titles without a totals row: {missing}")
 
     article1 = "\n".join(doc[i].get_text() for i in range(12)).split("Artículo 2")[0]
-    income = {}
+    income: list[int] = []
     for kind in ("INGRESOS CORRIENTES", "INGRESOS DE CAPITAL", "FINANCIAMIENTO"):
         m = re.search(rf"^{kind}\s*\n([\d.]+)$", article1, re.M)
-        require(m is not None, f"Budget law without {kind}")
-        income[kind] = _int(m[1])
+        if m is None:
+            raise SourceError(f"Budget law without {kind}")
+        income.append(_int(m[1]))
     lines = [BudgetLine(c, _title(names[c]), *amounts[c]) for c in sorted(amounts)]
-    spent, funded = sum(x.aprobado for x in lines), sum(income.values())
+    spent, funded = sum(x.aprobado for x in lines), sum(income)
     require(spent == funded, f"Institutions add up to {spent}, but the law funds {funded}")
-    return Budget(year, law, url, *income.values(), lines)
+    current, capital, debt = income
+    return Budget(year, law, url, current, capital, debt, lines)
 
 
 def fetch_budget(year: int) -> Budget:

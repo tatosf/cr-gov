@@ -10,14 +10,17 @@
 
 ## Rules
 
-- Code and docs in English. Domain names (`institucion`, `monto`) and everything a visitor reads in Spanish.
+- Comments, docs and Python in English. Domain names (`institucion`, `monto`), names in `services/govweb` and everything a visitor reads in Spanish.
 - Use `require` to reject incomplete answers from a source. Failing is better than publishing half the data.
+- When a source leaves a value out, store null and say so on the page. Do not fill it with a guess.
 - Each `save_*` replaces its data in one transaction.
 - Tables live in the `crgov` schema, which Supabase does not expose. Do not move them to `public`.
 - Never return supplier ids from the API: some belong to people.
 - Do not get around a site's bot blocking.
 - Everything must keep running on free plans.
 - Never edit an applied migration. Add a new one.
+- Pin GitHub Actions to a full commit SHA. Give a secret only to the step that uses it.
+- A bug fix comes with a test that fails without it.
 - After changing `models.py` or a route, run `just types`.
 
 ## Add a source

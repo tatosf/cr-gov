@@ -36,7 +36,7 @@ export default async function PaginaAsamblea() {
             {diputados.map((x) => (
               <li key={x.slug}>
                 <Link href={`/asamblea/${x.slug}`} className="group block">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- sitio estático, la foto ya viene reducida */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static site, photos are already small */}
                   {x.tiene_foto && <img src={`/fotos/${x.slug}.webp`} alt="" loading="lazy" className="aspect-[4/5] w-full bg-hielo object-cover object-top" />}
                   <span className="mt-2 block leading-snug font-semibold group-hover:underline">{x.nombre}</span>
                   <span className="text-sm text-gris">{x.provincia}</span>
@@ -73,14 +73,14 @@ export default async function PaginaAsamblea() {
         <ul className="border-t border-tinta">
           {asamblea.vetos.map((v) => (
             <li key={v.url} className="grid gap-x-8 border-b border-linea py-3 md:grid-cols-[12rem_1fr]">
-              <span className="text-gris">{fecha(v.fecha)}</span>
+              <span className="text-gris">{v.fecha ? fecha(v.fecha) : `Subido el ${fecha(v.subido)}`}</span>
               <a href={v.url} className="enlace">
                 {v.tema ? `${v.tema} (expediente ${v.expediente})` : `Expediente ${v.expediente}`}
               </a>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-gris">Son los vetos que la Asamblea ha subido a su sitio; puede haber otros.</p>
+        <p className="mt-4 text-sm text-gris">Son los vetos que la Asamblea ha subido a su sitio; puede haber otros. “Subido el” aparece cuando el archivo no indica la fecha del veto.</p>
       </Seccion>
     </>
   );

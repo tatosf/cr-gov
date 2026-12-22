@@ -1,12 +1,14 @@
 import os
+from typing import Any
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 LOCAL = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-# Supabase's transaction pooler does not support prepared statements.
-_OPTIONS = {"prepare_threshold": None}
+
+
+# Prepared statements stay off (prepare_threshold=None): Supabase's transaction pooler does not support them.
 
 
 def url() -> str:
@@ -14,15 +16,15 @@ def url() -> str:
 
 
 def connect() -> psycopg.Connection:
-    return psycopg.connect(url(), **_OPTIONS)
+    return psycopg.connect(url(), prepare_threshold=None)
 
 
-def pool() -> ConnectionPool:
+def pool() -> ConnectionPool[psycopg.Connection[dict[str, Any]]]:
     return ConnectionPool(
         url(),
         min_size=1,
         max_size=5,
         open=False,
         check=ConnectionPool.check_connection,
-        kwargs={**_OPTIONS, "row_factory": dict_row, "autocommit": True},
+        kwargs={"prepare_threshold": None, "row_factory": dict_row, "autocommit": True},
     )

@@ -428,11 +428,13 @@ export interface components {
         Veto: {
             /** Expediente */
             expediente: string;
+            /** Fecha */
+            fecha: string | null;
             /**
-             * Fecha
+             * Subido
              * Format: date
              */
-            fecha: string;
+            subido: string;
             /** Tema */
             tema: string | null;
             /** Url */

@@ -9,12 +9,15 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+import httpx
+
 from .http import SourceError, fetch, require
 from .text import readable, sentence
 
 BASE = "https://dlsaobservatorioprod.blob.core.windows.net/fs-synapse-observatorio-produccion/Zip/"
 # Procurement law 9986 is in force since late 2022. Before 2023 the source is missing whole months.
 FIRST_YEAR = 2023
+MIN_LINES = 100_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,7 +83,7 @@ def parse_csv(text: str) -> list[dict[str, str]]:
     return [dict(zip(header, r, strict=True)) for r in complete]
 
 
-def normalize(rows: Iterable[dict[str, str]], seen: set[tuple]) -> Iterator[AwardLine]:
+def normalize(rows: Iterable[dict[str, str]], seen: set[tuple[str, ...]]) -> Iterator[AwardLine]:
     """Clean rows, once each: the source sometimes repeats whole months."""
     for r in rows:
         # FECHA_ADJUD_FIRME is MM/DD/YYYY. The other dates are DD/MM/YYYY.
@@ -108,6 +111,16 @@ def normalize(rows: Iterable[dict[str, str]], seen: set[tuple]) -> Iterator[Awar
         )
 
 
+def _month(month: str, latest: str) -> str | None:
+    """The month's awards, or None when the newest month is not published yet."""
+    try:
+        return read_from_zip(f"{BASE}{month}.zip", "ProcedimientoAdjudicacion.csv")
+    except httpx.HTTPStatusError as e:
+        if month == latest and e.response.status_code == httpx.codes.NOT_FOUND:
+            return None
+        raise
+
+
 def fetch_awards(today: date) -> list[AwardLine]:
     months = [
         f"{y}{m:02}"
@@ -115,10 +128,10 @@ def fetch_awards(today: date) -> list[AwardLine]:
         for m in range(1, 13)
         if (y, m) <= (today.year, today.month)
     ]
-    seen: set[tuple] = set()
+    seen: set[tuple[str, ...]] = set()
     lines: list[AwardLine] = []
     with ThreadPoolExecutor(6) as pool:
-        for text in pool.map(lambda m: read_from_zip(f"{BASE}{m}.zip", "ProcedimientoAdjudicacion.csv"), months):
+        for text in filter(None, pool.map(lambda m: _month(m, months[-1]), months)):
             lines.extend(normalize(parse_csv(text), seen))
-    require(len(lines) > 100_000, f"SICOP returned only {len(lines)} lines")
+    require(len(lines) > MIN_LINES, f"SICOP returned only {len(lines)} lines")
     return sorted(lines, key=lambda x: x.fecha)

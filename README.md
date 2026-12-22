@@ -52,12 +52,12 @@ just govweb   # website on :3000, in another terminal
 | Cloudflare | static files are free | static files only |
 | Temporal | open source | starts inside the job. Temporal Cloud is paid and not used |
 
-To host the worker permanently later, run `just worker` with `TEMPORAL_ADDRESS` set, and set it for `just update` too.
-
 ## Known limits
 
 - SICOP records what was awarded, not what was paid. On-demand purchases may only record unit prices.
+- SICOP publishes a month's file late. The update waits for the newest month, and fails if an older one is missing.
 - SICOP has no awards for January since 2024, and is missing whole months before 2023.
 - The Asamblea does not publish attendance or votes in a readable format. We do not estimate them.
+- Some veto files do not say their date. The site then shows when the file was uploaded, and says so.
 - Each December, add the new budget law to `LAWS` in `libs/sources/src/sources/presupuesto.py`.
 - The Asamblea's server omits a certificate, so we ship `globalsign-intermedio.crt`. If they change issuer, that source will fail until it is replaced.

@@ -1,6 +1,6 @@
 set dotenv-load
 
-supabase := "pnpm dlx supabase@2 --workdir services/govend"
+supabase := "pnpm dlx supabase@2.122.1 --workdir services/govend"
 
 # List commands
 default:
@@ -26,11 +26,7 @@ migrate:
 
 # Update the data: all sources, or only the ones named
 update *sources:
-    uv run python -m govend.worker once {{sources}}
-
-# Permanent worker (needs TEMPORAL_ADDRESS)
-worker:
-    uv run python -m govend.worker
+    uv run python -m govend.worker {{sources}}
 
 # API on port 8000
 govend:
@@ -52,7 +48,7 @@ build:
     uv run uvicorn govend.api:app --port 8765 --log-level warning &
     trap "kill $!" EXIT
     curl -fsS --retry 20 --retry-delay 1 --retry-connrefused --max-time 5 http://127.0.0.1:8765/health > /dev/null
-    API_URL=http://127.0.0.1:8765 pnpm --filter @cr-gov/govweb build
+    BUILD_ID=$(date +%s) API_URL=http://127.0.0.1:8765 pnpm --filter @cr-gov/govweb build
 
 # Publish services/govweb/out to Cloudflare
 deploy:
@@ -69,10 +65,12 @@ format:
     uv run ruff format .
 
 typecheck:
+    uv run mypy
     pnpm -r typecheck
 
 test:
     uv run pytest -q
+    pnpm --filter @cr-gov/govweb test
 
 # Everything CI checks, except the build
 check: lint typecheck test
