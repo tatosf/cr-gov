@@ -31,6 +31,11 @@ export default async function Datos() {
     <>
       <Encabezado titulo="De dónde sale cada cifra">
         <p>Un programa consulta las fuentes cada lunes y jueves. Si una falla, el sitio conserva el último dato bueno y aquí se ve cuál es.</p>
+        <p className="mt-3">
+          <a href="/arquitectura" className="underline underline-offset-3">
+            Ver cómo funciona por dentro
+          </a>
+        </p>
       </Encabezado>
       <Seccion titulo="Fuentes y descargas">
         <ul className="border-t border-tinta">
