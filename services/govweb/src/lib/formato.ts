@@ -1,0 +1,39 @@
+const num = (n: number, dec: number) =>
+  (Math.abs(n) < 0.5 / 10 ** dec ? 0 : n).toLocaleString("es", { minimumFractionDigits: 0, maximumFractionDigits: dec, useGrouping: "always" } as Intl.NumberFormatOptions).replace("-", "−");
+
+/** ₡12,42 billones · ₡445 mil millones · ₡3,2 millones */
+export function colones(n: number): string {
+  if (n >= 1e12) return `₡${num(n / 1e12, 2)}\u00a0billones`;
+  if (n >= 1e9) return `₡${num(n / 1e9, n < 1e10 ? 1 : 0)} mil millones`;
+  if (n >= 1e6) return `₡${num(n / 1e6, n < 1e7 ? 1 : 0)} millones`;
+  return `₡${num(n, 0)}`;
+}
+
+export const numero = (n: number, dec = 0) => num(n, dec);
+export const porcentaje = (parte: number, total: number, dec = 0) => `${num((parte / total) * 100, dec)}\u00a0%`;
+
+const MESES = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split(" ");
+
+/** "2026-11-09" → "9 de noviembre de 2026"; "2026-11" → "noviembre de 2026" */
+export function fecha(iso: string, corta = false): string {
+  const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const mes = corta ? MESES[m - 1].slice(0, 3) : MESES[m - 1];
+  if (corta) return d ? `${d} ${mes} ${a}` : `${mes} ${a}`;
+  return `${d ? `${d} de ` : ""}${mes} de ${a}`;
+}
+
+/** Minúsculas y sin tildes, para comparar textos al buscar. */
+export const normal = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+export function csv(filas: Record<string, string | number>[]): string {
+  const celda = (v: string | number) => {
+    // Un texto que empieza con = + - @ se ejecutaría como fórmula en Excel.
+    const s = typeof v === "string" && /^[=+\-@]/.test(v) ? `'${v}` : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return "\ufeff" + [Object.keys(filas[0]).join(","), ...filas.map((f) => Object.values(f).map(celda).join(","))].join("\n") + "\n";
+}

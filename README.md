@@ -1,135 +1,63 @@
 # GobiernoCR
 
-Plataforma de transparencia del Estado costarricense. Visualiza la estructura, presupuesto, actividad legislativa y contrataciones del gobierno de Costa Rica con datos abiertos.
+What the Costa Rican State spends and does, from official data, updated twice a week.
 
-**[Ver sitio en vivo](https://cr-gov.conocimiento.workers.dev)**
+```
+├── services/
+│   ├── govend/         # Python: FastAPI API, Temporal worker, Supabase migrations
+│   └── govweb/         # Next.js website (static)
+├── libs/
+│   └── sources/        # Reads each public source. No database, no Temporal
+├── packages/
+│   └── api-client/     # Typed API client, generated from services/govend
+├── .github/workflows/  # govend and govweb: checks. publish: update + deploy
+├── Justfile            # All commands
+└── AGENTS.md           # Rules for people and AI assistants
+```
 
-## Funcionalidades
+## How it works
 
-- **Maquinaria del Gobierno** — Grafo radial interactivo con la estructura completa del Estado (79 instituciones)
-- **Presupuesto Nacional** — Dashboard con treemap, barras comparativas y tendencia historica
-- **Indicadores Economicos** — Tipo de cambio, tasa basica pasiva e inflacion del BCCR
-- **Asamblea Legislativa** — 57 diputados con asistencia, actividad y perfiles individuales
-- **Contrataciones Publicas** — Contratos del Estado con proveedores, distribucion por institucion
-- **Relaciones e Influencia** — Grafo de fuerza mostrando relaciones contractuales
-- **Busqueda Global** — Busqueda instantanea (Cmd+K) de instituciones, funcionarios, diputados y proveedores
-- **Datos Abiertos** — Descarga de todos los datasets en JSON y CSV
+```
+public sources → Temporal worker → Supabase (Postgres) → FastAPI → Next.js build → Cloudflare
+```
 
-## Tech Stack
+GitHub Actions runs the whole chain on Mondays and Thursdays. Temporal and the API start inside that job and stop with it, and the site is static files. Each source is independent: if one fails after three attempts, its last good data stays, the error shows at `/datos`, and GitHub sends an email.
 
-| Tecnologia | Uso |
-|---|---|
-| [Next.js 16](https://nextjs.org) | Framework React con App Router y SSG |
-| [TypeScript](https://www.typescriptlang.org) | Tipado estatico |
-| [Tailwind CSS 4](https://tailwindcss.com) | Sistema de diseno responsive |
-| [D3.js](https://d3js.org) | Visualizaciones interactivas (grafos radiales, de fuerza, heatmaps) |
-| [Recharts](https://recharts.org) | Graficos estandar (barras, lineas, areas, treemaps, pie) |
-| [Cloudflare Workers](https://workers.cloudflare.com) | Hosting serverless en el edge |
-| [@opennextjs/cloudflare](https://opennext.js.org) | Adaptador de Next.js para Cloudflare |
+## Run it locally
 
-## Inicio rapido
-
-### Prerrequisitos
-
-- [Node.js](https://nodejs.org) v20 o superior
-- npm
-
-### Instalacion
+Needs Docker, [just](https://just.systems), [uv](https://docs.astral.sh/uv/), pnpm and Node 24.
 
 ```bash
-# Clonar el repositorio
-git clone https://github.com/tatosf/cr-gov.git
-cd cr-gov
-
-# Instalar dependencias
-npm install
-
-# Iniciar servidor de desarrollo
-npm run dev
+just install
+just db       # local Supabase database
+just update   # fills it from the real sources, about 1 minute
+just govend   # API on :8000
+just govweb   # website on :3000, in another terminal
 ```
 
-Abrir [http://localhost:3000](http://localhost:3000).
+`just check` runs what CI checks. `just` lists everything.
 
-### Scripts disponibles
+## Set up production, for free
 
-| Comando | Descripcion |
-|---|---|
-| `npm run dev` | Servidor de desarrollo (Turbopack) |
-| `npm run build` | Build de produccion |
-| `npm run lint` | Ejecutar ESLint |
-| `npm run build:cf` | Build para Cloudflare Workers |
-| `npm run deploy` | Build + deploy a Cloudflare |
+1. Create a project on Supabase's Free plan. Copy the **Session pooler** connection string from Connect.
+2. Create a Cloudflare API token with the "Edit Cloudflare Workers" template.
+3. In GitHub, add the secrets `DATABASE_URL`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. If Cloudflare is connected to this repository, disconnect it: the `publish` workflow deploys now.
+5. Run the `publish` workflow by hand once.
 
-## Estructura del proyecto
-
-```
-cr-gov/
-  src/
-    app/                          # Paginas (Next.js App Router)
-      page.tsx                    # Landing con grafo radial
-      gobierno/                   # Estructura del gobierno
-        [slug]/page.tsx           # Detalle de institucion
-      presupuesto/page.tsx        # Dashboard de presupuesto
-      economia/page.tsx           # Indicadores economicos
-      asamblea/                   # Asamblea Legislativa
-        [slug]/page.tsx           # Perfil de diputado
-      contrataciones/page.tsx     # Contrataciones publicas
-      relaciones/page.tsx         # Grafo de relaciones
-      datos/page.tsx              # Exportacion de datos
-      acerca/page.tsx             # Metodologia y fuentes
-    components/
-      visualizations/             # Componentes D3 + Recharts
-        RadialGovernmentGraph.tsx  # Grafo radial del gobierno
-        RelationshipForceGraph.tsx # Grafo de fuerza
-        AttendanceHeatmap.tsx      # Heatmap de asistencia
-      ui/                         # Componentes UI compartidos
-        Header.tsx
-        Footer.tsx
-        SearchDialog.tsx
-    data/seed/                    # Datos semilla (JSON)
-      institutions.json           # 79 instituciones del Estado
-      officials.json              # Funcionarios actuales
-      legislators.json            # 57 diputados
-      budget.json                 # Presupuesto por sector/institucion
-      economic-indicators.json    # Tipo de cambio, TBP, inflacion
-      procurement.json            # Contratos publicos
-    lib/
-      api/bccr.ts                 # Cliente SOAP del BCCR
-      db/schema.ts                # Schema Drizzle (D1/SQLite)
-      utils/format.ts             # Utilidades de formato
-```
-
-## Fuentes de datos
-
-| Fuente | Datos | Estado |
+| Service | Free limit | We use |
 |---|---|---|
-| [BCCR](https://www.bccr.fi.cr) | Tipo de cambio, TBP, inflacion | Activo |
-| [CGR](https://www.cgr.go.cr) | Presupuesto, contrataciones | Activo |
-| [Asamblea Legislativa](https://www.asamblea.go.cr) | Informacion legislativa | Activo |
-| [Ojo al Voto](https://www.ojoalvoto.com) | Asistencia de diputados | Activo |
-| [MIDEPLAN](https://www.mideplan.go.cr) | Estructura del gobierno | Activo |
-| [Datos Abiertos CR](https://datosabiertos.gob.go.cr) | Datasets gubernamentales | Planeado |
-| [SICOP](https://sicop.go.cr) | Licitaciones y proveedores | Planeado |
-| [TSE](https://www.tse.go.cr) | Resultados electorales | Planeado |
+| Supabase | 500 MB database, pauses after 7 days idle | about 40 MB, used twice a week |
+| GitHub Actions | unlimited in public repositories | minutes per week |
+| Cloudflare | static files are free | static files only |
+| Temporal | open source | starts inside the job. Temporal Cloud is paid and not used |
 
-> Los datos actuales son de ejemplo para demostracion. Seran reemplazados por datos reales conforme se conecten las fuentes.
+To host the worker permanently later, run `just worker` with `TEMPORAL_ADDRESS` set, and set it for `just update` too.
 
-## Contribuir
+## Known limits
 
-Las contribuciones son bienvenidas. Por favor lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar un PR.
-
-### Resumen rapido
-
-1. Fork del repositorio
-2. Crear una rama (`git checkout -b feature/nueva-funcionalidad`)
-3. Hacer commit de los cambios (`git commit -m 'Agregar nueva funcionalidad'`)
-4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
-5. Abrir un Pull Request
-
-## Licencia
-
-Este proyecto es de codigo abierto. Los datos provienen de fuentes gubernamentales oficiales bajo el marco de datos abiertos de Costa Rica (Decreto Ejecutivo No. 40199).
-
-## Contacto
-
-Preguntas, sugerencias o reportes de errores: [abrir un issue](https://github.com/tatosf/cr-gov/issues).
+- SICOP records what was awarded, not what was paid. On-demand purchases may only record unit prices.
+- SICOP has no awards for January since 2024, and is missing whole months before 2023.
+- The Asamblea does not publish attendance or votes in a readable format. We do not estimate them.
+- Each December, add the new budget law to `LAWS` in `libs/sources/src/sources/presupuesto.py`.
+- The Asamblea's server omits a certificate, so we ship `globalsign-intermedio.crt`. If they change issuer, that source will fail until it is replaced.

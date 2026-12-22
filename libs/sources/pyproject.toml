@@ -1,0 +1,10 @@
+[project]
+name = "sources"
+version = "0.1.0"
+description = "Reads Costa Rican public data sources. No database, no Temporal."
+requires-python = ">=3.12"
+dependencies = ["certifi", "httpx>=0.28", "pillow>=11", "pymupdf>=1.25"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

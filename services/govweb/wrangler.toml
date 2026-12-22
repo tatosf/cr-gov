@@ -1,0 +1,7 @@
+name = "cr-gov"
+compatibility_date = "2026-12-01"
+
+# Sitio 100 % estático: Cloudflare no cobra por servir estos archivos.
+[assets]
+directory = "./out"
+not_found_handling = "404-page"

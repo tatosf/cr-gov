@@ -1,0 +1,15 @@
+{
+  "name": "@cr-gov/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "typecheck": "tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --lib es2022,dom src/index.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7",
+    "typescript": "^5"
+  }
+}
