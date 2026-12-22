@@ -1,0 +1,562 @@
+[
+ {
+  "id": "poder-ejecutivo",
+  "nombre": "Poder Ejecutivo",
+  "sigla": "Poder Ejecutivo",
+  "padre": null,
+  "web": null
+ },
+ {
+  "id": "poder-legislativo",
+  "nombre": "Poder Legislativo",
+  "sigla": "Poder Legislativo",
+  "padre": null,
+  "web": null
+ },
+ {
+  "id": "poder-judicial",
+  "nombre": "Poder Judicial",
+  "sigla": "Poder Judicial",
+  "padre": null,
+  "web": "https://poder-judicial.go.cr"
+ },
+ {
+  "id": "tse",
+  "nombre": "Tribunal Supremo de Elecciones",
+  "sigla": "TSE",
+  "padre": null,
+  "web": "https://www.tse.go.cr"
+ },
+ {
+  "id": "presidencia",
+  "nombre": "Presidencia de la República",
+  "sigla": "PRESIDENCIA",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.presidencia.go.cr"
+ },
+ {
+  "id": "mrree",
+  "nombre": "Ministerio de Relaciones Exteriores y Culto",
+  "sigla": "MRREE",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.rree.go.cr"
+ },
+ {
+  "id": "mgp",
+  "nombre": "Ministerio de Gobernación y Policía",
+  "sigla": "MGP",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "mj",
+  "nombre": "Ministerio de Justicia y Paz",
+  "sigla": "MJ",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "msp",
+  "nombre": "Ministerio de Seguridad Pública",
+  "sigla": "MSP",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.seguridadpublica.go.cr"
+ },
+ {
+  "id": "mh",
+  "nombre": "Ministerio de Hacienda",
+  "sigla": "MH",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.hacienda.go.cr"
+ },
+ {
+  "id": "mag",
+  "nombre": "Ministerio de Agricultura y Ganadería",
+  "sigla": "MAG",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.mag.go.cr"
+ },
+ {
+  "id": "meic",
+  "nombre": "Ministerio de Economía, Industria y Comercio",
+  "sigla": "MEIC",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "mopt",
+  "nombre": "Ministerio de Obras Públicas y Transportes",
+  "sigla": "MOPT",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.mopt.go.cr"
+ },
+ {
+  "id": "mep",
+  "nombre": "Ministerio de Educación Pública",
+  "sigla": "MEP",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.mep.go.cr"
+ },
+ {
+  "id": "ms",
+  "nombre": "Ministerio de Salud",
+  "sigla": "MS",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.ministeriodesalud.go.cr"
+ },
+ {
+  "id": "mtss",
+  "nombre": "Ministerio de Trabajo y Seguridad Social",
+  "sigla": "MTSS",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.mtss.go.cr"
+ },
+ {
+  "id": "micit",
+  "nombre": "Ministerio de Ciencia, Innovación, Tecnología y Telecomunicaciones",
+  "sigla": "MICITT",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "minae",
+  "nombre": "Ministerio de Ambiente y Energía",
+  "sigla": "MINAE",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.minae.go.cr"
+ },
+ {
+  "id": "mivah",
+  "nombre": "Ministerio de Vivienda y Asentamientos Humanos",
+  "sigla": "MIVAH",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "mcj",
+  "nombre": "Ministerio de Cultura y Juventud",
+  "sigla": "MCJ",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "comex",
+  "nombre": "Ministerio de Comercio Exterior",
+  "sigla": "COMEX",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "mideplan",
+  "nombre": "Ministerio de Planificación Nacional y Política Económica",
+  "sigla": "MIDEPLAN",
+  "padre": "poder-ejecutivo",
+  "web": "https://www.mideplan.go.cr"
+ },
+ {
+  "id": "mdhis",
+  "nombre": "Ministerio de Desarrollo Humano e Inclusión Social",
+  "sigla": "MDHIS",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "ccss",
+  "nombre": "Caja Costarricense de Seguro Social",
+  "sigla": "CCSS",
+  "padre": "autonomas",
+  "web": "https://www.ccss.sa.cr"
+ },
+ {
+  "id": "ice",
+  "nombre": "Instituto Costarricense de Electricidad",
+  "sigla": "ICE",
+  "padre": "autonomas",
+  "web": "https://www.grupoice.com"
+ },
+ {
+  "id": "ina",
+  "nombre": "Instituto Nacional de Aprendizaje",
+  "sigla": "INA",
+  "padre": "autonomas",
+  "web": "https://www.ina.ac.cr"
+ },
+ {
+  "id": "aya",
+  "nombre": "Instituto Costarricense de Acueductos y Alcantarillados",
+  "sigla": "AyA",
+  "padre": "autonomas",
+  "web": "https://www.aya.go.cr"
+ },
+ {
+  "id": "ins",
+  "nombre": "Instituto Nacional de Seguros",
+  "sigla": "INS",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "imas",
+  "nombre": "Instituto Mixto de Ayuda Social",
+  "sigla": "IMAS",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "pani",
+  "nombre": "Patronato Nacional de la Infancia",
+  "sigla": "PANI",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "cnp",
+  "nombre": "Consejo Nacional de Producción",
+  "sigla": "CNP",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "bccr",
+  "nombre": "Banco Central de Costa Rica",
+  "sigla": "BCCR",
+  "padre": "autonomas",
+  "web": "https://www.bccr.fi.cr"
+ },
+ {
+  "id": "bncr",
+  "nombre": "Banco Nacional de Costa Rica",
+  "sigla": "BNCR",
+  "padre": "empresas",
+  "web": "https://www.bncr.fi.cr"
+ },
+ {
+  "id": "bcr",
+  "nombre": "Banco de Costa Rica",
+  "sigla": "BCR",
+  "padre": "empresas",
+  "web": "https://www.bancobcr.com"
+ },
+ {
+  "id": "recope",
+  "nombre": "Refinadora Costarricense de Petróleo",
+  "sigla": "RECOPE",
+  "padre": "empresas",
+  "web": null
+ },
+ {
+  "id": "japdeva",
+  "nombre": "Junta de Administración Portuaria y de Desarrollo Económico de la Vertiente Atlántica",
+  "sigla": "JAPDEVA",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "incofer",
+  "nombre": "Instituto Costarricense de Ferrocarriles",
+  "sigla": "INCOFER",
+  "padre": "mopt",
+  "web": null
+ },
+ {
+  "id": "conavi",
+  "nombre": "Consejo Nacional de Vialidad",
+  "sigla": "CONAVI",
+  "padre": "mopt",
+  "web": null
+ },
+ {
+  "id": "cosevi",
+  "nombre": "Consejo de Seguridad Vial",
+  "sigla": "COSEVI",
+  "padre": "mopt",
+  "web": null
+ },
+ {
+  "id": "cgr",
+  "nombre": "Contraloría General de la República",
+  "sigla": "CGR",
+  "padre": "poder-legislativo",
+  "web": "https://www.cgr.go.cr"
+ },
+ {
+  "id": "defensa-habitantes",
+  "nombre": "Defensoría de los Habitantes",
+  "sigla": "DHR",
+  "padre": "poder-legislativo",
+  "web": null
+ },
+ {
+  "id": "asamblea",
+  "nombre": "Asamblea Legislativa",
+  "sigla": "AL",
+  "padre": "poder-legislativo",
+  "web": "https://www.asamblea.go.cr"
+ },
+ {
+  "id": "corte-suprema",
+  "nombre": "Corte Suprema de Justicia",
+  "sigla": "CSJ",
+  "padre": "poder-judicial",
+  "web": null
+ },
+ {
+  "id": "ministerio-publico",
+  "nombre": "Ministerio Público",
+  "sigla": "MP",
+  "padre": "poder-judicial",
+  "web": null
+ },
+ {
+  "id": "oij",
+  "nombre": "Organismo de Investigación Judicial",
+  "sigla": "OIJ",
+  "padre": "poder-judicial",
+  "web": null
+ },
+ {
+  "id": "aresep",
+  "nombre": "Autoridad Reguladora de los Servicios Públicos",
+  "sigla": "ARESEP",
+  "padre": "autonomas",
+  "web": "https://aresep.go.cr"
+ },
+ {
+  "id": "sutel",
+  "nombre": "Superintendencia de Telecomunicaciones",
+  "sigla": "SUTEL",
+  "padre": "aresep",
+  "web": null
+ },
+ {
+  "id": "senasa",
+  "nombre": "Servicio Nacional de Salud Animal",
+  "sigla": "SENASA",
+  "padre": "mag",
+  "web": null
+ },
+ {
+  "id": "sfe",
+  "nombre": "Servicio Fitosanitario del Estado",
+  "sigla": "SFE",
+  "padre": "mag",
+  "web": null
+ },
+ {
+  "id": "sinac",
+  "nombre": "Sistema Nacional de Áreas de Conservación",
+  "sigla": "SINAC",
+  "padre": "minae",
+  "web": null
+ },
+ {
+  "id": "setena",
+  "nombre": "Secretaría Técnica Nacional Ambiental",
+  "sigla": "SETENA",
+  "padre": "minae",
+  "web": null
+ },
+ {
+  "id": "fodesaf",
+  "nombre": "Fondo de Desarrollo Social y Asignaciones Familiares",
+  "sigla": "FODESAF",
+  "padre": "mtss",
+  "web": null
+ },
+ {
+  "id": "procomer",
+  "nombre": "Promotora del Comercio Exterior de Costa Rica",
+  "sigla": "PROCOMER",
+  "padre": "comex",
+  "web": null
+ },
+ {
+  "id": "ucr",
+  "nombre": "Universidad de Costa Rica",
+  "sigla": "UCR",
+  "padre": "autonomas",
+  "web": "https://www.ucr.ac.cr"
+ },
+ {
+  "id": "una",
+  "nombre": "Universidad Nacional",
+  "sigla": "UNA",
+  "padre": "autonomas",
+  "web": "https://www.una.ac.cr"
+ },
+ {
+  "id": "itcr",
+  "nombre": "Instituto Tecnológico de Costa Rica",
+  "sigla": "TEC",
+  "padre": "autonomas",
+  "web": "https://www.tec.ac.cr"
+ },
+ {
+  "id": "uned",
+  "nombre": "Universidad Estatal a Distancia",
+  "sigla": "UNED",
+  "padre": "autonomas",
+  "web": "https://www.uned.ac.cr"
+ },
+ {
+  "id": "inder",
+  "nombre": "Instituto de Desarrollo Rural",
+  "sigla": "INDER",
+  "padre": "autonomas",
+  "web": "https://www.inder.go.cr"
+ },
+ {
+  "id": "inamu",
+  "nombre": "Instituto Nacional de las Mujeres",
+  "sigla": "INAMU",
+  "padre": "autonomas",
+  "web": "https://www.inamu.go.cr"
+ },
+ {
+  "id": "iafa",
+  "nombre": "Instituto sobre Alcoholismo y Farmacodependencia",
+  "sigla": "IAFA",
+  "padre": "ms",
+  "web": "https://www.iafa.go.cr"
+ },
+ {
+  "id": "icoder",
+  "nombre": "Instituto Costarricense del Deporte y la Recreación",
+  "sigla": "ICODER",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "ifam",
+  "nombre": "Instituto de Fomento y Asesoría Municipal",
+  "sigla": "IFAM",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "incopesca",
+  "nombre": "Instituto Costarricense de Pesca y Acuicultura",
+  "sigla": "INCOPESCA",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "senara",
+  "nombre": "Servicio Nacional de Aguas Subterráneas, Riego y Avenamiento",
+  "sigla": "SENARA",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "utn",
+  "nombre": "Universidad Técnica Nacional",
+  "sigla": "UTN",
+  "padre": "autonomas",
+  "web": "https://www.utn.ac.cr"
+ },
+ {
+  "id": "conape",
+  "nombre": "Comisión Nacional de Préstamos para Educación",
+  "sigla": "CONAPE",
+  "padre": "autonomas",
+  "web": "https://www.conape.go.cr"
+ },
+ {
+  "id": "judesur",
+  "nombre": "Junta de Desarrollo Regional de la Zona Sur",
+  "sigla": "JUDESUR",
+  "padre": "autonomas",
+  "web": null
+ },
+ {
+  "id": "sugef",
+  "nombre": "Superintendencia General de Entidades Financieras",
+  "sigla": "SUGEF",
+  "padre": "bccr",
+  "web": "https://www.sugef.fi.cr"
+ },
+ {
+  "id": "sugeval",
+  "nombre": "Superintendencia General de Valores",
+  "sigla": "SUGEVAL",
+  "padre": "bccr",
+  "web": null
+ },
+ {
+  "id": "supen",
+  "nombre": "Superintendencia de Pensiones",
+  "sigla": "SUPEN",
+  "padre": "bccr",
+  "web": null
+ },
+ {
+  "id": "sugese",
+  "nombre": "Superintendencia General de Seguros",
+  "sigla": "SUGESE",
+  "padre": "bccr",
+  "web": null
+ },
+ {
+  "id": "inta",
+  "nombre": "Instituto Nacional de Innovación y Transferencia en Tecnología Agropecuaria",
+  "sigla": "INTA",
+  "padre": "mag",
+  "web": null
+ },
+ {
+  "id": "conapdis",
+  "nombre": "Consejo Nacional de Personas con Discapacidad",
+  "sigla": "CONAPDIS",
+  "padre": "poder-ejecutivo",
+  "web": null
+ },
+ {
+  "id": "dinadeco",
+  "nombre": "Dirección Nacional de Desarrollo de la Comunidad",
+  "sigla": "DINADECO",
+  "padre": "mgp",
+  "web": null
+ },
+ {
+  "id": "correos",
+  "nombre": "Correos de Costa Rica",
+  "sigla": "CORREOS",
+  "padre": "empresas",
+  "web": null
+ },
+ {
+  "id": "incop",
+  "nombre": "Instituto Costarricense de Puertos del Pacífico",
+  "sigla": "INCOP",
+  "padre": "empresas",
+  "web": null
+ },
+ {
+  "id": "museo-nacional",
+  "nombre": "Museo Nacional de Costa Rica",
+  "sigla": "MNCR",
+  "padre": "mcj",
+  "web": "https://www.museocostarica.go.cr"
+ },
+ {
+  "id": "teatro-nacional",
+  "nombre": "Teatro Nacional de Costa Rica",
+  "sigla": "TN",
+  "padre": "mcj",
+  "web": null
+ },
+ {
+  "id": "autonomas",
+  "nombre": "Instituciones autónomas",
+  "sigla": "Autónomas",
+  "padre": null,
+  "web": null
+ },
+ {
+  "id": "empresas",
+  "nombre": "Empresas y bancos públicos",
+  "sigla": "Empresas públicas",
+  "padre": null,
+  "web": null
+ }
+]

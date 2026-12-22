@@ -1,0 +1,1063 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "GobiernoCR API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "type": "object",
+         "title": "Response Health Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compras": {
+   "get": {
+    "summary": "Compras",
+    "operationId": "compras_compras_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Compras"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compras/contratos": {
+   "get": {
+    "summary": "Contratos",
+    "description": "Contracts from largest to smallest. Every word in `q` must appear.",
+    "operationId": "contratos_compras_contratos_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 100,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "institucion",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Institucion"
+      }
+     },
+     {
+      "name": "anio",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 2100,
+         "minimum": 2000
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Anio"
+      }
+     },
+     {
+      "name": "mes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Mes"
+      }
+     },
+     {
+      "name": "limite",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limite"
+      }
+     },
+     {
+      "name": "desde",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 0,
+       "default": 0,
+       "title": "Desde"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Contratos"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compras/instituciones/{slug}": {
+   "get": {
+    "summary": "Institucion",
+    "operationId": "institucion_compras_instituciones__slug__get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Institucion"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/asamblea": {
+   "get": {
+    "summary": "Asamblea",
+    "operationId": "asamblea_asamblea_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Asamblea"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/asamblea/fotos/{slug}": {
+   "get": {
+    "summary": "Foto",
+    "operationId": "foto_asamblea_fotos__slug__get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "image/webp": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gobierno": {
+   "get": {
+    "summary": "Gobierno",
+    "operationId": "gobierno_gobierno_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Jerarca"
+         },
+         "type": "array",
+         "title": "Response Gobierno Gobierno Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/economia": {
+   "get": {
+    "summary": "Economia",
+    "operationId": "economia_economia_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Economia"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/presupuesto": {
+   "get": {
+    "summary": "Presupuesto",
+    "description": "Latest budget law.",
+    "operationId": "presupuesto_presupuesto_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Presupuesto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/fuentes": {
+   "get": {
+    "summary": "Fuentes",
+    "operationId": "fuentes_fuentes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Fuente"
+         },
+         "type": "array",
+         "title": "Response Fuentes Fuentes Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Asamblea": {
+    "properties": {
+     "diputados": {
+      "items": {
+       "$ref": "#/components/schemas/Diputado"
+      },
+      "type": "array",
+      "title": "Diputados"
+     },
+     "leyes": {
+      "items": {
+       "$ref": "#/components/schemas/Ley"
+      },
+      "type": "array",
+      "title": "Leyes"
+     },
+     "vetos": {
+      "items": {
+       "$ref": "#/components/schemas/Veto"
+      },
+      "type": "array",
+      "title": "Vetos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "diputados",
+     "leyes",
+     "vetos"
+    ],
+    "title": "Asamblea"
+   },
+   "Compras": {
+    "properties": {
+     "ultima_adjudicacion": {
+      "type": "string",
+      "format": "date",
+      "title": "Ultima Adjudicacion"
+     },
+     "total_proveedores": {
+      "type": "integer",
+      "title": "Total Proveedores"
+     },
+     "meses": {
+      "items": {
+       "$ref": "#/components/schemas/Mes"
+      },
+      "type": "array",
+      "title": "Meses"
+     },
+     "instituciones": {
+      "items": {
+       "$ref": "#/components/schemas/InstitucionResumen"
+      },
+      "type": "array",
+      "title": "Instituciones"
+     },
+     "proveedores": {
+      "items": {
+       "$ref": "#/components/schemas/Monto"
+      },
+      "type": "array",
+      "title": "Proveedores"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ultima_adjudicacion",
+     "total_proveedores",
+     "meses",
+     "instituciones",
+     "proveedores"
+    ],
+    "title": "Compras"
+   },
+   "Contrato": {
+    "properties": {
+     "procedimiento": {
+      "type": "string",
+      "title": "Procedimiento"
+     },
+     "descripcion": {
+      "type": "string",
+      "title": "Descripcion"
+     },
+     "institucion": {
+      "type": "string",
+      "title": "Institucion"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "proveedor": {
+      "type": "string",
+      "title": "Proveedor"
+     },
+     "tipo": {
+      "type": "string",
+      "title": "Tipo"
+     },
+     "fecha": {
+      "type": "string",
+      "format": "date",
+      "title": "Fecha"
+     },
+     "monto": {
+      "type": "integer",
+      "title": "Monto"
+     }
+    },
+    "type": "object",
+    "required": [
+     "procedimiento",
+     "descripcion",
+     "institucion",
+     "slug",
+     "proveedor",
+     "tipo",
+     "fecha",
+     "monto"
+    ],
+    "title": "Contrato"
+   },
+   "Contratos": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "contratos": {
+      "items": {
+       "$ref": "#/components/schemas/Contrato"
+      },
+      "type": "array",
+      "title": "Contratos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "contratos"
+    ],
+    "title": "Contratos"
+   },
+   "Diputado": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "partido": {
+      "type": "string",
+      "title": "Partido"
+     },
+     "provincia": {
+      "type": "string",
+      "title": "Provincia"
+     },
+     "profesion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profesion"
+     },
+     "correo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Correo"
+     },
+     "tiene_foto": {
+      "type": "boolean",
+      "title": "Tiene Foto"
+     },
+     "intervenciones": {
+      "items": {
+       "$ref": "#/components/schemas/Intervencion"
+      },
+      "type": "array",
+      "title": "Intervenciones"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "nombre",
+     "partido",
+     "provincia",
+     "profesion",
+     "correo",
+     "tiene_foto",
+     "intervenciones"
+    ],
+    "title": "Diputado"
+   },
+   "Economia": {
+    "properties": {
+     "indicadores": {
+      "additionalProperties": {
+       "items": {
+        "$ref": "#/components/schemas/Punto"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Indicadores"
+     },
+     "tipo_cambio": {
+      "items": {
+       "$ref": "#/components/schemas/TipoCambio"
+      },
+      "type": "array",
+      "title": "Tipo Cambio"
+     }
+    },
+    "type": "object",
+    "required": [
+     "indicadores",
+     "tipo_cambio"
+    ],
+    "title": "Economia"
+   },
+   "Fuente": {
+    "properties": {
+     "clave": {
+      "type": "string",
+      "title": "Clave"
+     },
+     "actualizado": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actualizado"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "clave",
+     "actualizado",
+     "error"
+    ],
+    "title": "Fuente"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Institucion": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "anios": {
+      "items": {
+       "$ref": "#/components/schemas/MontoAnual"
+      },
+      "type": "array",
+      "title": "Anios"
+     },
+     "tipos": {
+      "items": {
+       "$ref": "#/components/schemas/Monto"
+      },
+      "type": "array",
+      "title": "Tipos"
+     },
+     "proveedores": {
+      "items": {
+       "$ref": "#/components/schemas/Monto"
+      },
+      "type": "array",
+      "title": "Proveedores"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "nombre",
+     "total",
+     "anios",
+     "tipos",
+     "proveedores"
+    ],
+    "title": "Institucion"
+   },
+   "InstitucionResumen": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "cedula": {
+      "type": "string",
+      "title": "Cedula"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "anios": {
+      "items": {
+       "$ref": "#/components/schemas/MontoAnual"
+      },
+      "type": "array",
+      "title": "Anios"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "cedula",
+     "nombre",
+     "total",
+     "anios"
+    ],
+    "title": "InstitucionResumen"
+   },
+   "Intervencion": {
+    "properties": {
+     "mes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mes"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mes",
+     "url"
+    ],
+    "title": "Intervencion"
+   },
+   "Jerarca": {
+    "properties": {
+     "grupo": {
+      "type": "string",
+      "title": "Grupo"
+     },
+     "cargo": {
+      "type": "string",
+      "title": "Cargo"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "inicio": {
+      "type": "string",
+      "title": "Inicio"
+     },
+     "final": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final"
+     }
+    },
+    "type": "object",
+    "required": [
+     "grupo",
+     "cargo",
+     "nombre",
+     "inicio",
+     "final"
+    ],
+    "title": "Jerarca"
+   },
+   "Ley": {
+    "properties": {
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "titulo": {
+      "type": "string",
+      "title": "Titulo"
+     },
+     "resumen": {
+      "type": "string",
+      "title": "Resumen"
+     },
+     "vigencia": {
+      "type": "string",
+      "title": "Vigencia"
+     }
+    },
+    "type": "object",
+    "required": [
+     "numero",
+     "titulo",
+     "resumen",
+     "vigencia"
+    ],
+    "title": "Ley"
+   },
+   "Mes": {
+    "properties": {
+     "mes": {
+      "type": "string",
+      "title": "Mes"
+     },
+     "monto": {
+      "type": "integer",
+      "title": "Monto"
+     },
+     "lineas": {
+      "type": "integer",
+      "title": "Lineas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mes",
+     "monto",
+     "lineas"
+    ],
+    "title": "Mes"
+   },
+   "Monto": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "monto": {
+      "type": "integer",
+      "title": "Monto"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "monto"
+    ],
+    "title": "Monto"
+   },
+   "MontoAnual": {
+    "properties": {
+     "anio": {
+      "type": "integer",
+      "title": "Anio"
+     },
+     "monto": {
+      "type": "integer",
+      "title": "Monto"
+     }
+    },
+    "type": "object",
+    "required": [
+     "anio",
+     "monto"
+    ],
+    "title": "MontoAnual"
+   },
+   "Presupuesto": {
+    "properties": {
+     "anio": {
+      "type": "integer",
+      "title": "Anio"
+     },
+     "ley": {
+      "type": "string",
+      "title": "Ley"
+     },
+     "fuente": {
+      "type": "string",
+      "title": "Fuente"
+     },
+     "corrientes": {
+      "type": "integer",
+      "title": "Corrientes"
+     },
+     "capital": {
+      "type": "integer",
+      "title": "Capital"
+     },
+     "deuda": {
+      "type": "integer",
+      "title": "Deuda"
+     },
+     "instituciones": {
+      "items": {
+       "$ref": "#/components/schemas/PresupuestoInstitucion"
+      },
+      "type": "array",
+      "title": "Instituciones"
+     }
+    },
+    "type": "object",
+    "required": [
+     "anio",
+     "ley",
+     "fuente",
+     "corrientes",
+     "capital",
+     "deuda",
+     "instituciones"
+    ],
+    "title": "Presupuesto"
+   },
+   "PresupuestoInstitucion": {
+    "properties": {
+     "codigo": {
+      "type": "string",
+      "title": "Codigo"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "gastado": {
+      "type": "integer",
+      "title": "Gastado"
+     },
+     "autorizado": {
+      "type": "integer",
+      "title": "Autorizado"
+     },
+     "aprobado": {
+      "type": "integer",
+      "title": "Aprobado"
+     }
+    },
+    "type": "object",
+    "required": [
+     "codigo",
+     "nombre",
+     "gastado",
+     "autorizado",
+     "aprobado"
+    ],
+    "title": "PresupuestoInstitucion"
+   },
+   "Punto": {
+    "properties": {
+     "anio": {
+      "type": "integer",
+      "title": "Anio"
+     },
+     "valor": {
+      "type": "number",
+      "title": "Valor"
+     }
+    },
+    "type": "object",
+    "required": [
+     "anio",
+     "valor"
+    ],
+    "title": "Punto"
+   },
+   "TipoCambio": {
+    "properties": {
+     "fecha": {
+      "type": "string",
+      "format": "date",
+      "title": "Fecha"
+     },
+     "compra": {
+      "type": "number",
+      "title": "Compra"
+     },
+     "venta": {
+      "type": "number",
+      "title": "Venta"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fecha",
+     "compra",
+     "venta"
+    ],
+    "title": "TipoCambio"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Veto": {
+    "properties": {
+     "expediente": {
+      "type": "string",
+      "title": "Expediente"
+     },
+     "fecha": {
+      "type": "string",
+      "format": "date",
+      "title": "Fecha"
+     },
+     "tema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tema"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "expediente",
+     "fecha",
+     "tema",
+     "url"
+    ],
+    "title": "Veto"
+   }
+  }
+ }
+}

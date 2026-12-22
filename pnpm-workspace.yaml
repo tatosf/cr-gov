@@ -1,0 +1,8 @@
+packages:
+  - services/govweb
+  - packages/*
+
+# Both are needed by wrangler.
+allowBuilds:
+  esbuild: true
+  workerd: true
