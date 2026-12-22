@@ -1,21 +1,5 @@
 import type { Compras, Presupuesto } from "@cr-gov/api-client";
 
-/** Short names for charts, by budget title code. */
-const CORTOS: Record<string, string> = {
-  "205": "Seguridad",
-  "206": "Hacienda",
-  "209": "Obras Públicas",
-  "210": "Educación",
-  "211": "Salud",
-  "212": "Trabajo",
-  "214": "Justicia",
-  "215": "Vivienda",
-  "230": "Deuda pública",
-  "231": "Pensiones",
-  "301": "Poder Judicial",
-};
-export const nombreCorto = (i: { codigo: string; nombre: string }) => CORTOS[i.codigo] ?? i.nombre;
-
 const PARTIDOS: Record<string, { nombre: string; color: string }> = {
   PPSO: { nombre: "Pueblo Soberano", color: "#0a7d8c" },
   PLN: { nombre: "Liberación Nacional", color: "#1f8a3b" },
@@ -25,11 +9,8 @@ const PARTIDOS: Record<string, { nombre: string; color: string }> = {
 };
 export const partido = (sigla: string) => PARTIDOS[sigla] ?? { nombre: sigla, color: "#6b7280" };
 
-export function porPartido<T extends { partido: string }>(diputados: T[]) {
-  return Object.entries(Object.groupBy(diputados, (d) => d.partido))
-    .map(([sigla, d]) => ({ sigla, diputados: d! }))
-    .sort((a, b) => b.diputados.length - a.diputados.length);
-}
+export const personas = (diputados: { slug: string; nombre: string; partido: string }[]) =>
+  diputados.map((d) => ({ slug: d.slug, nombre: d.nombre, partido: partido(d.partido).nombre, color: partido(d.partido).color }));
 
 export const sumar = (p: Presupuesto, k: "gastado" | "autorizado" | "aprobado") => p.instituciones.reduce((s, i) => s + i[k], 0);
 

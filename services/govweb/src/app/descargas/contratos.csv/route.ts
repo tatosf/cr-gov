@@ -3,8 +3,13 @@ import { csv } from "@/lib/formato";
 
 export const dynamic = "force-static";
 
+const PAGINA = 500;
+
 export async function GET() {
-  const filas = (await api.contratos({ limite: 500 })).contratos.map(({ fecha, institucion, proveedor, descripcion, tipo, procedimiento, monto }) => ({
+  const { total, contratos } = await api.contratos({ limite: PAGINA });
+  for (let desde = PAGINA; desde < total; desde += PAGINA) contratos.push(...(await api.contratos({ limite: PAGINA, desde })).contratos);
+  if (contratos.length !== total) throw new Error(`Got ${contratos.length} contracts of ${total}`);
+  const filas = contratos.map(({ fecha, institucion, proveedor, descripcion, tipo, procedimiento, monto }) => ({
     fecha,
     institucion,
     proveedor,

@@ -15,6 +15,20 @@ INDICATORS = {
     "homicidios": "VC.IHR.PSRC.P5",
     "educacion": "SE.XPD.TOTL.GD.ZS",
     "salud": "SH.XPD.CHEX.GD.ZS",
+    "colones_por_dolar": "PA.NUS.FCRF",  # yearly average
+    "paridad": "PA.NUS.PPP",  # colones that buy what 1 dollar buys in the United States
+    "cambio_real": "PX.REX.REER",  # 2010 = 100
+    "precios": "FP.CPI.TOTL",  # 2010 = 100
+    # Balance of payments, in current dollars
+    "exporta_bienes": "BX.GSR.MRCH.CD",
+    "exporta_servicios": "BX.GSR.NFSV.CD",
+    "viajes": "BX.GSR.TRVL.ZS",  # % of service exports
+    "inversion_extranjera": "BX.KLT.DINV.CD.WD",
+    "remesas": "BX.TRF.PWKR.CD.DT",
+    "renta_recibida": "BX.GSR.FCTY.CD",
+    "importa_bienes": "BM.GSR.MRCH.CD",
+    "importa_servicios": "BM.GSR.NFSV.CD",
+    "renta_pagada": "BM.GSR.FCTY.CD",
 }
 
 

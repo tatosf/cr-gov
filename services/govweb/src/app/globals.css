@@ -47,6 +47,16 @@ td,
   opacity: 1;
 }
 
+/* Una diputación en el tablero de votación. */
+.ficha {
+  transition: transform 700ms cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha {
+    transition: none;
+  }
+}
+
 @utility ancho {
   margin-inline: auto;
   width: 100%;

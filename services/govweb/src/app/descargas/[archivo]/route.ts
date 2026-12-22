@@ -6,6 +6,7 @@ export const dynamicParams = false;
 const ARCHIVOS: Record<string, () => Promise<unknown>> = {
   "compras.json": api.compras,
   "asamblea.json": api.asamblea,
+  "votaciones.json": api.votaciones,
   "gabinete.json": api.gobierno,
   "economia.json": api.economia,
   "presupuesto.json": api.presupuesto,

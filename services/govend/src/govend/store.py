@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import Any
 
 from psycopg import Connection, Cursor
+from sources.actas import Key, Session
 from sources.asamblea import Assembly
 from sources.economia import ExchangeRate
 from sources.gabinete import Official
@@ -46,16 +47,18 @@ def save_awards(conn: Connection, lines: list[AwardLine]) -> None:
 
 def save_assembly(conn: Connection, data: Assembly) -> None:
     with conn.transaction(), conn.cursor() as cur:
-        cur.execute("delete from crgov.diputados where slug <> all(%s)", ([d.slug for d in data.diputados],))
+        cur.execute("update crgov.diputados set activo = false")
         cur.executemany(
-            """insert into crgov.diputados values (%s, %s, %s, %s, %s, %s, %s)
-            on conflict (slug) do update set nombre = excluded.nombre, partido = excluded.partido,
+            """insert into crgov.diputados (id, slug, nombre, partido, provincia, profesion, correo)
+            values (%s, %s, %s, %s, %s, %s, %s)
+            on conflict (id) do update set nombre = excluded.nombre, partido = excluded.partido,
               provincia = excluded.provincia, profesion = excluded.profesion, correo = excluded.correo,
-              foto = coalesce(excluded.foto, diputados.foto)""",
-            [(d.slug, d.nombre, d.partido, d.provincia, d.profesion, d.correo, d.foto) for d in data.diputados],
+              activo = true""",
+            [(d.id, d.slug, d.nombre, d.partido, d.provincia, d.profesion, d.correo) for d in data.diputados],
         )
         cur.execute("delete from crgov.intervenciones")
-        speeches = ((d.slug, s.mes, s.url) for d in data.diputados for s in d.intervenciones)
+        slugs: dict[int, str] = dict(cur.execute("select id, slug from crgov.diputados").fetchall())
+        speeches = ((slugs[d.id], s.mes, s.url) for d in data.diputados for s in d.intervenciones)
         _copy(cur, "intervenciones", "diputado, mes, url", speeches)
         cur.execute("delete from crgov.leyes")
         laws = ((x.numero, x.titulo, x.resumen, x.vigencia) for x in data.leyes)
@@ -66,6 +69,35 @@ def save_assembly(conn: Connection, data: Assembly) -> None:
             "vetos",
             "expediente, fecha, subido, tema, url",
             ((v.expediente, v.fecha, v.subido, v.tema, v.url) for v in data.vetos),
+        )
+
+
+def known_sessions(conn: Connection) -> set[Key]:
+    return set(conn.execute("select legislatura, tipo, numero from crgov.sesiones").fetchall())
+
+
+def save_session(conn: Connection, s: Session, slugs: dict[str, str]) -> None:
+    """`slugs` maps the name of each deputy to their slug."""
+
+    def ids(names: list[str]) -> list[str]:
+        return [slugs[n] for n in names]
+
+    key = slug(f"{s.legislatura} {s.tipo} {s.numero}")
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(
+            "insert into crgov.sesiones values (%s, %s, %s, %s, %s, %s)",
+            (key, s.legislatura, s.tipo, s.numero, s.fecha, ids(s.presentes)),
+        )
+        cur.executemany(
+            "insert into crgov.votaciones values (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            [
+                (key, i, v.propuesta, v.expediente, v.resultado, v.anuncio, ids(v.a_favor), ids(v.en_contra))
+                + (None if v.sin_votar is None else ids(v.sin_votar),)
+                for i, v in enumerate(s.votaciones, 1)
+            ],
+        )
+        cur.executemany(
+            "insert into crgov.expedientes values (%s, %s, %s)", [(key, n, t) for n, t in s.expedientes.items()]
         )
 
 

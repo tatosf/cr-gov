@@ -13,7 +13,7 @@ export function Columnas({ meses }: { meses: { mes: string; monto: number; linea
           return (
             <div key={m.mes} tabIndex={0} aria-label={texto} className="marca flex h-full min-w-0 flex-1 items-end hover:bg-hielo">
               <div
-                className={`w-full rounded-t-sm ${m.lineas > 1 ? (m.monto === max ? "bg-rojo" : "bg-azul") : "bg-linea"}`}
+                className={`w-full rounded-t-sm ${m.lineas > 1 ? "bg-azul" : "bg-linea"}`}
                 style={{ height: `max(3px, ${(m.monto / max) * 100}%)` }}
               />
               <span
@@ -40,14 +40,7 @@ const W = 360;
 const H = 190;
 const M = { arriba: 22, der: 42, abajo: 24, izq: 6 };
 
-const GOBIERNOS = [
-  { desde: 2014, nombre: "Solís" },
-  { desde: 2018, nombre: "Alvarado" },
-  { desde: 2022, nombre: "Chaves" },
-  { desde: 2026, nombre: "Fernández" },
-];
-
-/** Yearly line with each change of government marked. */
+/** Yearly line. */
 export function Linea({ titulo, nota, serie, unidad = " %" }: { titulo: string; nota: string; serie: Punto[]; unidad?: string }) {
   const puntos = serie.filter((p) => p.anio >= 2010);
   const valores = puntos.map((p) => p.valor);
@@ -63,14 +56,6 @@ export function Linea({ titulo, nota, serie, unidad = " %" }: { titulo: string; 
         <p className="text-sm text-gris">{nota}</p>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full overflow-visible" role="img" aria-label={`${titulo}: ${numero(ultimo.valor, 1)}${unidad} en ${ultimo.anio}`}>
-        {GOBIERNOS.filter((g) => g.desde < ultimo.anio).map((g) => (
-          <g key={g.nombre}>
-            <line x1={x(g.desde)} x2={x(g.desde)} y1={M.arriba - 8} y2={H - M.abajo} stroke="var(--color-linea)" />
-            <text x={x(g.desde) + 4} y={M.arriba - 8} fontSize="11" fill="var(--color-gris)">
-              {g.nombre}
-            </text>
-          </g>
-        ))}
         <line x1={M.izq} x2={W - M.der} y1={y(0)} y2={y(0)} stroke="var(--color-tinta)" />
         <polyline points={puntos.map((p) => `${x(p.anio)},${y(p.valor)}`).join(" ")} fill="none" stroke="var(--color-azul)" strokeWidth="2" strokeLinejoin="round" />
         <circle cx={x(ultimo.anio)} cy={y(ultimo.valor)} r="4" fill="var(--color-azul)" stroke="#fff" strokeWidth="2" />

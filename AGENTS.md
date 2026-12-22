@@ -2,6 +2,8 @@
 
 **No number without a source.** Never add sample, estimated or hand-written figures. If something is not public, say so at `/datos`. This site names real people.
 
+**Data, not opinion.** Titles name the dataset. No headlines, rankings presented as findings, highlighted values, causes or judgements. The reader draws the conclusions.
+
 ## Where things go
 
 - `libs/sources`: fetch and clean one source, return dataclasses. Must not import `govend`.

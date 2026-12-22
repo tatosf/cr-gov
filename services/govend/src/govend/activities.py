@@ -2,7 +2,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from psycopg import Connection
-from sources import asamblea, economia, gabinete, presupuesto, sicop
+from sources import actas, asamblea, economia, gabinete, presupuesto, sicop
+from sources.http import require
 from temporalio import activity
 
 from . import db, store
@@ -15,9 +16,18 @@ def _update_budget(conn: Connection) -> None:
         store.save_budget(conn, presupuesto.fetch_budget(year))
 
 
+def _update_votes(conn: Connection) -> None:
+    # Each act is saved as soon as it is read, so a retry continues where the last attempt stopped.
+    slugs: dict[str, str] = dict(conn.execute("select nombre, slug from crgov.diputados").fetchall())
+    require(len(slugs) >= 50, "The acts need the list of deputies, which comes from the source 'asamblea'")
+    for session in actas.fetch_sessions(store.known_sessions(conn), list(slugs)):
+        store.save_session(conn, session, slugs)
+
+
 UPDATES: dict[str, Callable[[Connection], None]] = {
     "compras": lambda c: store.save_awards(c, sicop.fetch_awards(datetime.now(UTC).date())),
     "asamblea": lambda c: store.save_assembly(c, asamblea.fetch_assembly()),
+    "votaciones": _update_votes,
     "gabinete": lambda c: store.save_cabinet(c, gabinete.fetch_cabinet()),
     "economia": lambda c: store.save_indicators(c, economia.fetch_indicators()),
     "tipo-cambio": lambda c: store.save_exchange_rate(c, economia.fetch_exchange_rate()),

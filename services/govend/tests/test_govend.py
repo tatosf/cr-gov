@@ -14,6 +14,7 @@ from govend import db, store
 from govend.api import app
 from govend.workflows import TASK_QUEUE, UpdateData
 from psycopg.conninfo import make_conninfo
+from sources.actas import Session, Vote
 from sources.asamblea import Assembly, Deputy, Veto
 from sources.sicop import AwardLine
 from temporalio import activity
@@ -77,6 +78,10 @@ def test_awards_are_replaced_and_searchable(conn):
 
         found = client.get("/compras/contratos", params={"q": "BOTAS electrico"}).json()
         assert (found["total"], found["contratos"][0]["monto"]) == (1, 161)
+        weeks = client.get("/compras/semanas", params={"desde": "2026-11-01"}).json()
+        summary = [(w["inicio"], w["contratos"], w["monto"]) for w in weeks]
+        assert summary == [("2026-11-30", 2, 110), ("2026-11-09", 1, 151)], "each week counts only its own awards"
+        assert weeks[1]["mayores"][0]["procedimiento"] == "2026LD-1"
         assert client.get("/compras/contratos", params={"q": "%"}).json()["total"] == 0
         assert client.get("/compras/instituciones/no-existe").status_code == 404
         # Supplier ids can belong to people.
@@ -96,14 +101,28 @@ def test_failed_save_keeps_previous_data(conn):
     assert conn.execute("select sum(monto) from crgov.contratos").fetchone() == (Decimal("100.40"),)
 
 
-def test_missing_photo_keeps_previous_one(conn):
-    def assembly(foto):
-        return Assembly([Deputy("ana", "Ana", "PLN", "Limón", None, None, foto, [])], [], [])
+def test_votes_and_attendance(conn):
+    def assembly(*people):
+        return Assembly([Deputy(i, s, n, "PLN", "Limón", None, None, []) for i, s, n in people], [], [])
 
-    store.save_assembly(conn, assembly(b"webp"))
-    store.save_assembly(conn, assembly(None))
+    people = [(1, "ana", "Ana"), (2, "beto", "Beto"), (3, "carla", "Carla")]
+    store.save_assembly(conn, assembly(*people))
+    votes = [
+        Vote("LEY EXP 24290", "24.290", "Aprobado", None, ["Ana"], ["Beto"], []),
+        Vote("OTRA", None, None, None, ["Ana"], [], None),
+    ]
+    act = Session("2026-2027", "Ordinaria", 9, date(2026, 5, 20), ["Ana"], votes, {"24.290": "LEY DE PRUEBA"})
+    store.save_session(conn, act, {n: s for _, s, n in people})
+    assert store.known_sessions(conn) == {("2026-2027", "Ordinaria", 9)}
+    # Carla leaves and Ana's name is corrected: what the acts say about them stays.
+    store.save_assembly(conn, assembly((1, "ana-maria", "Ana María"), people[1]))
     with TestClient(app) as client:
-        assert client.get("/asamblea/fotos/ana").content == b"webp"
+        found = client.get("/asamblea/votaciones").json()
+        deputies = client.get("/asamblea").json()["diputados"]
+    assert found["diputados"] == ["ana", "beto", "carla"]
+    assert found["sesiones"][0]["asistencia"] == "PVA", "Beto voted, so he cannot be shown as absent"
+    assert [v["votos"] for v in found["votaciones"]] == ["FCA", "FXX"]
+    assert [(d["nombre"], d["activo"]) for d in deputies] == [("Ana María", True), ("Beto", True), ("Carla", False)]
 
 
 def test_veto_without_date_says_when_it_was_uploaded(conn):

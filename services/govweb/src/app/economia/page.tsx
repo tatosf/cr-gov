@@ -1,27 +1,44 @@
 import type { Metadata } from "next";
+import { ColonDolar } from "@/components/ColonDolar";
 import { Linea } from "@/components/graficos";
-import { Cifras, Encabezado, Fuente, Seccion } from "@/components/ui";
+import { Encabezado, Fuente, Nota, Seccion } from "@/components/ui";
 import { api } from "@/lib/api";
-import { fecha, numero } from "@/lib/formato";
+import { flujos } from "@/lib/dolares";
 
 export const metadata: Metadata = {
   title: "Economía y sociedad",
-  description: "Pobreza, empleo, inflación, homicidios y gasto social de Costa Rica, con cada cambio de gobierno marcado.",
+  description: "Tipo de cambio, nivel de precios, pobreza, empleo, inflación, homicidios y gasto social de Costa Rica.",
 };
 
 export default async function Economia() {
-  const { indicadores: e, tipo_cambio: tipoCambio } = await api.economia();
-  const p = e.pobreza.at(-1)!;
-  const antes = e.pobreza.at(-2)!;
-  const tc = tipoCambio.at(-1)!;
+  const economia = await api.economia();
+  const e = economia.indicadores;
   return (
     <>
-      <Encabezado
-        titulo={`La pobreza ${p.valor < antes.valor ? "bajó" : p.valor > antes.valor ? "subió" : "se mantuvo"} de ${numero(antes.valor, 1)}\u00a0% a ${numero(p.valor, 1)}\u00a0% en ${p.anio}`}
-      >
-        <p>Ocho indicadores desde 2010. Que algo cambie durante un gobierno no significa que ese gobierno lo haya causado.</p>
+      <Encabezado titulo="Indicadores económicos y sociales">
+        <p>Series anuales desde 2010 y tipo de cambio más reciente.</p>
       </Encabezado>
-      <Seccion titulo="Indicadores anuales" intro={<p>Las líneas verticales marcan el año en que asumió cada gobierno.</p>}>
+      <ColonDolar {...economia} />
+      <Seccion titulo="Dólares que entran y salen del país" id="dolares" intro={<p>Miles de millones de dólares por año.</p>}>
+        {(["entra", "sale"] as const).map((sentido) => (
+          <div key={sentido} className="mb-12">
+            <h3 className="mb-6 text-xl font-bold">{sentido === "entra" ? "Entra" : "Sale"}</h3>
+            <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {flujos(e)
+                .filter((f) => f.sentido === sentido)
+                .map((f) => (
+                  <Linea key={f.clave} titulo={f.nombre} nota={f.nota} serie={f.puntos.map((p) => ({ ...p, valor: p.valor / 1e9 }))} unidad="" />
+                ))}
+            </div>
+          </div>
+        ))}
+        <Nota>
+          Transacciones con el exterior según la balanza de pagos, en dólares corrientes. No miden cuántos de esos dólares se cambiaron por colones. No
+          están todas las partidas, así que la resta de entradas y salidas no da el saldo de la balanza. Cada gráfico tiene su propia escala.
+        </Nota>
+        <Fuente href="https://data.worldbank.org/country/costa-rica">Banco Mundial, balanza de pagos</Fuente>
+      </Seccion>
+      <Seccion titulo="Indicadores anuales">
         <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           <Linea titulo="Pobreza" nota="% de la población, línea nacional" serie={e.pobreza} />
           <Linea titulo="Desempleo" nota="% de la fuerza laboral, estimación OIT" serie={e.desempleo} />
@@ -33,15 +50,6 @@ export default async function Economia() {
           <Linea titulo="Gasto en salud" nota="% del PIB, público y privado" serie={e.salud} />
         </div>
         <Fuente href="https://data.worldbank.org/country/costa-rica">Banco Mundial</Fuente>
-      </Seccion>
-      <Seccion titulo="Tipo de cambio del dólar">
-        <Cifras
-          datos={[
-            { valor: `₡${numero(tc.compra, 2)}`, texto: `compra, ${fecha(tc.fecha)}` },
-            { valor: `₡${numero(tc.venta, 2)}`, texto: `venta, ${fecha(tc.fecha)}` },
-          ]}
-        />
-        <Fuente href="https://api.hacienda.go.cr/indicadores/tc">Ministerio de Hacienda</Fuente>
       </Seccion>
     </>
   );

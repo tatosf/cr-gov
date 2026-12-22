@@ -58,6 +58,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compras/semanas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Semanas
+         * @description Awards of each week, Monday to Sunday, with its five largest. A contract awarded in parts counts in each week
+         *     only for the part of that week.
+         */
+        get: operations["semanas_compras_semanas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compras/instituciones/{slug}": {
         parameters: {
             query?: never;
@@ -92,15 +113,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/asamblea/fotos/{slug}": {
+    "/asamblea/votaciones": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Foto */
-        get: operations["foto_asamblea_fotos__slug__get"];
+        /**
+         * Votaciones
+         * @description Every plenary session and vote. One letter per deputy keeps 250,000 votes in about 1 MB.
+         */
+        get: operations["votaciones_asamblea_votaciones_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -252,8 +276,8 @@ export interface components {
             profesion: string | null;
             /** Correo */
             correo: string | null;
-            /** Tiene Foto */
-            tiene_foto: boolean;
+            /** Activo */
+            activo: boolean;
             /** Intervenciones */
             intervenciones: components["schemas"]["Intervencion"][];
         };
@@ -399,6 +423,36 @@ export interface components {
             /** Valor */
             valor: number;
         };
+        /** SemanaCompras */
+        SemanaCompras: {
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /** Contratos */
+            contratos: number;
+            /** Monto */
+            monto: number;
+            /** Mayores */
+            mayores: components["schemas"]["Contrato"][];
+        };
+        /** Sesion */
+        Sesion: {
+            /** Id */
+            id: string;
+            /** Tipo */
+            tipo: string;
+            /** Numero */
+            numero: number;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Asistencia */
+            asistencia: string;
+        };
         /** TipoCambio */
         TipoCambio: {
             /**
@@ -439,6 +493,36 @@ export interface components {
             tema: string | null;
             /** Url */
             url: string;
+        };
+        /** Votacion */
+        Votacion: {
+            /** Sesion */
+            sesion: string;
+            /** Orden */
+            orden: number;
+            /** Propuesta */
+            propuesta: string;
+            /** Expediente */
+            expediente: string | null;
+            /** Resultado */
+            resultado: string | null;
+            /** Anuncio */
+            anuncio: string | null;
+            /** Votos */
+            votos: string;
+        };
+        /** Votaciones */
+        Votaciones: {
+            /** Diputados */
+            diputados: string[];
+            /** Sesiones */
+            sesiones: components["schemas"]["Sesion"][];
+            /** Votaciones */
+            votaciones: components["schemas"]["Votacion"][];
+            /** Expedientes */
+            expedientes: {
+                [key: string]: string;
+            };
         };
     };
     responses: never;
@@ -527,6 +611,37 @@ export interface operations {
             };
         };
     };
+    semanas_compras_semanas_get: {
+        parameters: {
+            query: {
+                desde: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SemanaCompras"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     institucion_compras_instituciones__slug__get: {
         parameters: {
             query?: never;
@@ -578,13 +693,11 @@ export interface operations {
             };
         };
     };
-    foto_asamblea_fotos__slug__get: {
+    votaciones_asamblea_votaciones_get: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                slug: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -595,16 +708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/webp": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["Votaciones"];
                 };
             };
         };

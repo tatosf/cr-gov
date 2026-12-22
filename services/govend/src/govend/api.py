@@ -1,8 +1,9 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import date
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
 from sources.text import fold
@@ -121,6 +122,29 @@ def contratos(
     return {"total": count["n"], "contratos": rows}
 
 
+@app.get("/compras/semanas", response_model=list[models.SemanaCompras])
+def semanas(read: Db, desde: date) -> list[Row]:
+    """Awards of each week, Monday to Sunday, with its five largest. A contract awarded in parts counts in each week
+    only for the part of that week."""
+    return read.all(
+        """with c as (
+          select date_trunc('week', fecha)::date as inicio, procedimiento, proveedor_cedula,
+            min(institucion_cedula) as institucion_cedula, min(descripcion) as descripcion, min(tipo) as tipo,
+            max(fecha) as fecha, sum(monto) as monto
+          from crgov.adjudicaciones where fecha >= %s group by 1, 2, 3),
+        r as (select *, row_number() over (partition by inicio order by monto desc, procedimiento, proveedor_cedula) n
+          from c)
+        select inicio, count(*) as contratos, round(sum(monto)) as monto,
+          jsonb_agg(jsonb_build_object('procedimiento', procedimiento, 'descripcion', descripcion,
+            'institucion', i.nombre, 'slug', i.slug, 'proveedor', p.nombre, 'tipo', tipo, 'fecha', fecha,
+            'monto', round(monto)) order by n) filter (where n <= 5) as mayores
+        from r join crgov.instituciones i on i.cedula = institucion_cedula
+          join crgov.proveedores p on p.cedula = proveedor_cedula
+        group by inicio order by inicio desc""",
+        (desde,),
+    )
+
+
 @app.get("/compras/instituciones/{slug}", response_model=models.Institucion)
 def institucion(read: Db, slug: str) -> Row:
     row = read.one(
@@ -148,7 +172,7 @@ def institucion(read: Db, slug: str) -> Row:
 @app.get("/asamblea", response_model=models.Asamblea)
 def asamblea(read: Db) -> Row:
     deputies = read.all(
-        """select slug, nombre, partido, provincia, profesion, correo, foto is not null as tiene_foto,
+        """select slug, nombre, partido, provincia, profesion, correo, activo,
           coalesce((select jsonb_agg(jsonb_build_object('mes', mes, 'url', url) order by mes desc nulls last)
             from crgov.intervenciones where diputado = slug), '[]') as intervenciones
         from crgov.diputados order by slug"""
@@ -158,12 +182,31 @@ def asamblea(read: Db) -> Row:
     return {"diputados": deputies, "leyes": laws, "vetos": vetoes}
 
 
-@app.get("/asamblea/fotos/{slug}", response_class=Response, responses={200: {"content": {"image/webp": {}}}})
-def foto(read: Db, slug: str) -> Response:
-    row = read.one("select foto from crgov.diputados where slug = %s", (slug,))
-    if not row or not row["foto"]:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
-    return Response(row["foto"], media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
+@app.get("/asamblea/votaciones", response_model=models.Votaciones)
+def votaciones(read: Db) -> Row:
+    """Every plenary session and vote. One letter per deputy keeps 250,000 votes in about 1 MB."""
+    deputies = [r["slug"] for r in read.all("select slug from crgov.diputados order by slug")]
+    sessions = read.all("select * from crgov.sesiones order by fecha desc, tipo, numero desc")
+    votes = read.all("select * from crgov.votaciones order by sesion, orden")
+    voted: dict[str, set[str]] = {}
+    for v in votes:
+        voted.setdefault(v["sesion"], set()).update(v["a_favor"], v["en_contra"])
+        letters = dict.fromkeys(v["a_favor"], "F") | dict.fromkeys(v["en_contra"], "C")
+        letters |= dict.fromkeys(v["sin_votar"] or [], "N")
+        missing = "X" if v["sin_votar"] is None else "A"
+        v["votos"] = "".join(letters.get(d, missing) for d in deputies)
+    for s in sessions:
+        letters = dict.fromkeys(voted.get(s["id"], []), "V") | dict.fromkeys(s["presentes"], "P")
+        s["asistencia"] = "".join(letters.get(d, "A") for d in deputies)
+    titles = read.all(
+        "select numero, mode() within group (order by titulo) as titulo from crgov.expedientes group by 1 order by 1"
+    )
+    return {
+        "diputados": deputies,
+        "sesiones": sessions,
+        "votaciones": votes,
+        "expedientes": {t["numero"]: t["titulo"] for t in titles},
+    }
 
 
 @app.get("/gobierno", response_model=list[models.Jerarca])

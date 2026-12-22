@@ -9,6 +9,9 @@ export function colones(n: number): string {
   return `₡${num(n, 0)}`;
 }
 
+/** $23,5 mil millones · $846 millones */
+export const dolares = (n: number) => (n >= 1e9 ? `$${num(n / 1e9, 1)} mil millones` : n >= 1e6 ? `$${num(n / 1e6, 0)} millones` : `$${num(n, 0)}`);
+
 export const numero = (n: number, dec = 0) => num(n, dec);
 export const porcentaje = (parte: number, total: number, dec = 0) => `${num((parte / total) * 100, dec)}\u00a0%`;
 
@@ -39,4 +42,14 @@ export function csv(filas: Record<string, string | number>[]): string {
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return "\ufeff" + [Object.keys(filas[0]).join(","), ...filas.map((f) => Object.values(f).map(celda).join(","))].join("\n") + "\n";
+}
+
+const PROPIOS = "Costa Rica|República|Alajuela|Belén|Heredia|Cartago|Limón|Puntarenas|Guanacaste|San José|Arenal|Uruguay|Chile|El Salvador|Francia|Estados Unidos|Asamblea Legislativa|Poder Judicial|Constitución Política|Código de Comercio|Código Penal|Código Civil|Gobierno|Plenario|JAPDEVA|FODEMIPYME|FONASCAFÉ|DEPA|BIRF|ICE|CCSS|INS|IVA|TRP|IMAS|INA|INVU|PANI|TRIBU-CR|Varablanca|San Carlos|Ministerio de Hacienda|Banco Central|II|III|IV|VI|VII|VIII|IX|XI|XII|XIII".split("|");
+
+/** The Assembly writes the titles of bills in capitals; this makes them readable. Downloads keep the original. */
+export function titulo(texto: string): string {
+  if (texto !== texto.toUpperCase()) return texto;
+  let t = texto.toLowerCase().replace(/^["“\s]+|["”.\s]+$/g, "");
+  for (const p of PROPIOS) t = t.replace(new RegExp(`(?<![\\p{L}])${p.toLowerCase()}(?![\\p{L}])`, "gu"), p);
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }

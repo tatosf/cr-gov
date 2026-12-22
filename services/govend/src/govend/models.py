@@ -53,6 +53,13 @@ class Compras(BaseModel):
     proveedores: list[Monto]
 
 
+class SemanaCompras(BaseModel):
+    inicio: date
+    contratos: int
+    monto: int
+    mayores: list[Contrato]
+
+
 class Institucion(BaseModel):
     slug: str
     nombre: str
@@ -74,7 +81,7 @@ class Diputado(BaseModel):
     provincia: str
     profesion: str | None
     correo: str | None
-    tiene_foto: bool
+    activo: bool
     intervenciones: list[Intervencion]
 
 
@@ -97,6 +104,35 @@ class Asamblea(BaseModel):
     diputados: list[Diputado]
     leyes: list[Ley]
     vetos: list[Veto]
+
+
+class Sesion(BaseModel):
+    id: str
+    tipo: str
+    numero: int
+    fecha: date
+    asistencia: str
+    """One letter per deputy: P present, V voted but is not in the list of present deputies, A not in the act."""
+
+
+class Votacion(BaseModel):
+    sesion: str
+    orden: int
+    propuesta: str
+    expediente: str | None
+    resultado: str | None
+    anuncio: str | None
+    """What the chair announced, only when its count differs from the list."""
+    votos: str
+    """One letter per deputy: F for, C against, N did not vote, A not in any list, X the act omits who did not vote."""
+
+
+class Votaciones(BaseModel):
+    diputados: list[str]
+    """Slugs, in the order of the letters."""
+    sesiones: list[Sesion]
+    votaciones: list[Votacion]
+    expedientes: dict[str, str]
 
 
 class Jerarca(BaseModel):

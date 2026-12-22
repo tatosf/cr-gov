@@ -41,7 +41,7 @@ export function TablaContratos({ contratos, filtro = false, institucion = true }
         {visibles.slice(0, limite).map((c) => (
           <li key={c.procedimiento + c.proveedor} className="grid gap-x-8 gap-y-1 border-b border-linea py-4 md:grid-cols-[1fr_auto]">
             <div className="min-w-0">
-              <p className="font-semibold">{c.proveedor}</p>
+              <p className="font-semibold">{c.proveedor || "Proveedor sin nombre en la fuente"}</p>
               <p className="mt-0.5 break-words">{c.descripcion}</p>
               <p className="mt-1 text-sm text-gris">
                 {institucion && (

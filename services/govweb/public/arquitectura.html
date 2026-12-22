@@ -52,13 +52,13 @@ footer{background:var(--blue);color:#fff}footer a{color:#fff}footer p{margin:0}
 @media(max-width:560px){.why{grid-template-columns:minmax(0,1fr)}th,td{padding-right:8px;font-size:14px}.code th,.code td{display:block;font-size:16px}.code th{border:0;padding-bottom:0}.code td{padding-top:2px}}
 </style></head><body>
 <header>
-<h1>Seis fuentes públicas se convierten en una página, dos veces por semana</h1>
-<p>GobiernoCR reúne en qué gasta y qué hace el Estado costarricense. Esto es lo que pasa por dentro. Toque una fuente para hacerla fallar y vea qué le llega a la gente.</p>
+<h1>Arquitectura de GobiernoCR</h1>
+<p>Seis fuentes públicas se leen dos veces por semana y se publican como páginas fijas. Toque una fuente para hacerla fallar y vea qué le llega a la gente.</p>
 <div id="sim">
 <div><h3>Fuentes públicas</h3><div id="src"></div></div>
 <div class="ar" aria-hidden="true">→</div>
 <div id="pipe"><h3>Trabajo en GitHub Actions, lunes y jueves</h3><ol>
-<li><b>Temporal</b>lee las seis a la vez y reintenta</li>
+<li><b>Temporal</b>lee las siete a la vez y reintenta</li>
 <li><b>Supabase</b>guarda cada fuente completa, o no la toca</li>
 <li><b>FastAPI</b>entrega los datos al sitio</li>
 <li><b>Next.js</b>los convierte en páginas fijas</li></ol></div>
@@ -75,11 +75,11 @@ footer{background:var(--blue);color:#fff}footer a{color:#fff}footer p{margin:0}
 </section>
 
 <section class="soft">
-<h2>Por qué sirve hacerlo así</h2>
-<p class="in">El sitio nombra a personas reales y habla de plata pública. Un número equivocado hace más daño que un espacio vacío.</p>
+<h2>Beneficios del diseño</h2>
+<p class="in">Lo que se gana con cada decisión de diseño.</p>
 <div class="why">
-<div><h3>Cada cifra se puede revisar</h3><p>Todas las secciones enlazan su fuente, y los datos se descargan en JSON o para Excel. Nadie tiene que creernos.</p></div>
-<div><h3>Lo que falta se dice</h3><p>La asistencia y los votos de las diputaciones no se publican en un formato legible. El sitio lo explica en vez de estimarlos.</p></div>
+<div><h3>Cada cifra se puede revisar</h3><p>Todas las secciones enlazan su fuente, y los datos se descargan en JSON o para Excel.</p></div>
+<div><h3>Lo que falta se dice</h3><p>Las actas del Plenario no explican las ausencias y a veces contradicen el conteo anunciado. El sitio lo señala en vez de corregirlo.</p></div>
 <div><h3>Una fuente caída no tumba el sitio</h3><p>Se queda el último dato bueno con su fecha, la página de datos muestra la falla y llega un correo.</p></div>
 <div><h3>Aguanta muchas visitas</h3><p>La gente recibe archivos ya hechos. No hay servidor ni base de datos detrás de cada visita que se pueda saturar.</p></div>
 <div><h3>Se mantiene solo</h3><p>Nadie copia números a mano. La única tarea fija es agregar, cada diciembre, la nueva ley de presupuesto.</p></div>
@@ -114,7 +114,7 @@ footer{background:var(--blue);color:#fff}footer a{color:#fff}footer p{margin:0}
 <section>
 <h2>Lo que esta arquitectura no resuelve</h2>
 <ul class="lim">
-<li>Los contratos son montos adjudicados, no pagados. En compras según demanda, el gasto final puede ser mucho mayor.</li>
+<li>Los contratos son montos adjudicados, no pagados. En compras según demanda, el gasto final puede ser distinto.</li>
 <li>SICOP no publica las adjudicaciones de enero desde 2024, así que los totales anuales están incompletos.</li>
 <li>El gabinete sale de Wikipedia, que cita La Gaceta. No hay una fuente oficial que un programa pueda leer.</li>
 <li>Si una fuente cambia de formato, esa parte deja de actualizarse hasta que alguien la corrija.</li>
@@ -123,19 +123,19 @@ footer{background:var(--blue);color:#fff}footer a{color:#fff}footer p{margin:0}
 </section>
 <footer><p>GobiernoCR es un proyecto ciudadano y no pertenece al Gobierno. <a href="/">Ir al sitio</a> · <a href="https://github.com/tatosf/cr-gov">Código en GitHub</a></p></footer>
 <script>{
-const S=[["Contratos","SICOP"],["Asamblea","Asamblea Legislativa"],["Gabinete","Wikipedia"],["Economía","Banco Mundial"],["Tipo de cambio","Hacienda"],["Presupuesto","Ley de presupuesto"]];
+const S=[["Contratos","SICOP"],["Asamblea","Asamblea Legislativa"],["Votaciones","Actas del Plenario"],["Gabinete","Wikipedia"],["Economía","Banco Mundial"],["Tipo de cambio","Hacienda"],["Presupuesto","Ley de presupuesto"]];
 const off=new Set(),$=i=>document.getElementById(i);
 $("src").innerHTML=S.map(([n,o],i)=>`<button type="button" id="f${i}" aria-pressed="false"><span>${n}</span><small>${o}</small></button>`).join("");
 const draw=()=>{
   S.forEach(([,o],i)=>{const b=$("f"+i);b.setAttribute("aria-pressed",off.has(i));b.lastChild.textContent=off.has(i)?"Caída":o});
   $("page").innerHTML="<p>GobiernoCR</p>"+S.map(([n],i)=>`<div class="${off.has(i)?"old":""}"><span>${n}</span><span>${off.has(i)?"Último dato bueno":"Dato de hoy"}</span></div>`).join("");
   const k=off.size;
-  $("msg").textContent=k?`${k===6?"Las seis fuentes fallaron":k===1?`Falló ${S[[...off][0]][0]}`:`Fallaron ${k} fuentes`} después de tres intentos. ${k===6?"El sitio sigue en línea con los datos anteriores":"Las demás se actualizan igual"}, y llega un correo de aviso.`:"Todo funciona: las seis fuentes se actualizan y el sitio se publica de nuevo."};
+  $("msg").textContent=k?`${k===7?"Las siete fuentes fallaron":k===1?`Falló ${S[[...off][0]][0]}`:`Fallaron ${k} fuentes`} después de tres intentos. ${k===7?"El sitio sigue en línea con los datos anteriores":"Las demás se actualizan igual"}, y llega un correo de aviso.`:"Todo funciona: las seis fuentes se actualizan y el sitio se publica de nuevo."};
 S.forEach((_,i)=>$("f"+i).addEventListener("click",()=>{off.has(i)?off.delete(i):off.add(i);draw()}));
 draw();
 $("steps").innerHTML=[
 ["GitHub Actions","el reloj","Arranca todo los lunes y jueves en una computadora prestada, y la apaga al terminar.","No hay que pagar ni cuidar un servidor."],
-["Temporal","el coordinador","Lee las seis fuentes al mismo tiempo, cada una por separado. Si una falla, la intenta tres veces.","Los sitios públicos se caen seguido. Un tropiezo no arruina la actualización."],
+["Temporal","el coordinador","Lee las siete fuentes al mismo tiempo, cada una por separado. Si una falla, la intenta tres veces.","Los sitios públicos se caen seguido. Un tropiezo no arruina la actualización."],
 ["Lectores","los traductores","Limpian cada fuente: fechas, nombres en mayúsculas, filas repetidas. Si la respuesta viene incompleta, la rechazan.","Es mejor no actualizar que publicar la mitad."],
 ["Supabase","la memoria","Una base Postgres. Cada fuente se reemplaza completa en un solo paso.","Nunca queda a medias, y siempre hay un último dato bueno."],
 ["FastAPI","la ventanilla","Suma, ordena y entrega los datos. No entrega cédulas de proveedores, porque algunas son de personas.","El sitio nunca toca la base de datos directamente."],

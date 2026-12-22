@@ -11,6 +11,8 @@ export type Institucion = Schemas["Institucion"];
 export type Jerarca = Schemas["Jerarca"];
 export type Presupuesto = Schemas["Presupuesto"];
 export type Punto = Schemas["Punto"];
+export type SemanaCompras = Schemas["SemanaCompras"];
+export type Votaciones = Schemas["Votaciones"];
 export type FiltroContratos = NonNullable<operations["contratos_compras_contratos_get"]["parameters"]["query"]>;
 
 export class ApiError extends Error {}
@@ -29,8 +31,9 @@ export function createClient(baseUrl: string, headers: Record<string, string> = 
     compras: () => get<Compras>("/compras"),
     contratos: (filtro: FiltroContratos = {}) => get<Contratos>("/compras/contratos", filtro),
     institucion: (slug: string) => get<Institucion>(`/compras/instituciones/${slug}`),
+    semanas: (desde: string) => get<SemanaCompras[]>("/compras/semanas", { desde }),
     asamblea: () => get<Asamblea>("/asamblea"),
-    foto: async (slug: string) => (await request(`/asamblea/fotos/${slug}`)).arrayBuffer(),
+    votaciones: () => get<Votaciones>("/asamblea/votaciones"),
     gobierno: () => get<Jerarca[]>("/gobierno"),
     economia: () => get<Economia>("/economia"),
     presupuesto: () => get<Presupuesto>("/presupuesto"),

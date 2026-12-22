@@ -13,6 +13,8 @@ export const api = {
   ...cliente,
   compras: una(cliente.compras),
   asamblea: una(cliente.asamblea),
+  semanas: una(() => cliente.semanas("2026-05-01")),
+  votaciones: una(cliente.votaciones),
   presupuesto: una(cliente.presupuesto),
   fuentes: una(cliente.fuentes),
 };

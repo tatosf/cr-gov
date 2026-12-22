@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Franja } from "@/components/Franja";
 import { Barras, Encabezado, Fuente, Nota, Seccion } from "@/components/ui";
 import { api } from "@/lib/api";
-import { colones, numero, porcentaje } from "@/lib/formato";
+import { colones, numero } from "@/lib/formato";
 import { sumar } from "@/lib/nombres";
 
 export const metadata: Metadata = {
   title: "Presupuesto de la República",
-  description: "En qué se reparte el presupuesto de la República, institución por institución.",
+  description: "Montos del presupuesto de la República, institución por institución.",
 };
 
 function textoCambio(c: number): string {
@@ -25,30 +24,24 @@ export default async function Presupuesto() {
   const total = cambio(totales.autorizado, totales.aprobado);
   return (
     <>
-      <Encabezado titulo={`El presupuesto ${anio} es de ${colones(totales.aprobado)}`}>
+      <Encabezado titulo={`Presupuesto de la República ${anio}`}>
         <p>
-          Es {numero(Math.abs(total), 1)} % {total < 0 ? "menos" : "más"} que lo autorizado para {anio - 1} a agosto. Así se reparte cada ₡100:
+          Ley {presupuesto.ley}. Total: {colones(totales.aprobado)}. No incluye el presupuesto propio de la CCSS, el ICE, los bancos ni las municipalidades.
         </p>
       </Encabezado>
-      <div className="bg-azul pb-12">
-        <div className="ancho">
-          <Franja presupuesto={presupuesto} />
-        </div>
-      </div>
-
-      <Seccion titulo={`${porcentaje(presupuesto.deuda, totales.aprobado)} del presupuesto se financia con deuda nueva`}>
+      <Seccion titulo="Fuentes de financiamiento">
         <div className="max-w-3xl">
           <Barras
             datos={[
-              { clave: "c", nombre: "Impuestos y otros ingresos corrientes", monto: presupuesto.corrientes },
-              { clave: "d", nombre: "Emisión de deuda", monto: presupuesto.deuda },
+              { clave: "c", nombre: "Ingresos corrientes", monto: presupuesto.corrientes },
+              { clave: "d", nombre: "Financiamiento (deuda)", monto: presupuesto.deuda },
               { clave: "k", nombre: "Ingresos de capital", monto: presupuesto.capital },
             ]}
           />
         </div>
       </Seccion>
 
-      <Seccion titulo="Institución por institución" intro={<p>El cambio compara la ley de {anio} con lo autorizado para {anio - 1} a agosto.</p>}>
+      <Seccion titulo="Monto por institución" intro={<p>El cambio compara la ley de {anio} con lo autorizado para {anio - 1} a agosto.</p>}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[44rem] text-left">
             <thead className="border-b border-tinta text-sm text-gris">
@@ -94,8 +87,8 @@ export default async function Presupuesto() {
         </div>
         <Fuente href={presupuesto.fuente}>Ley {presupuesto.ley}, publicada por la Asamblea Legislativa (PDF)</Fuente>
         <Nota>
-          Un salto grande no siempre es más o menos gasto: a veces un programa pasa de un ministerio a otro. Los montos son los de la ley; la suma de
-          las {orden.length} instituciones coincide exactamente con el total de ingresos aprobado.
+          Un cambio puede deberse a que un programa pasó de una institución a otra. Los montos son los de la ley. La suma de
+          las {orden.length} instituciones coincide con el total de ingresos aprobado.
         </Nota>
       </Seccion>
     </>

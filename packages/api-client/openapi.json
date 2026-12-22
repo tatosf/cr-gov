@@ -162,6 +162,51 @@
     }
    }
   },
+  "/compras/semanas": {
+   "get": {
+    "summary": "Semanas",
+    "description": "Awards of each week, Monday to Sunday, with its five largest. A contract awarded in parts counts in each week\nonly for the part of that week.",
+    "operationId": "semanas_compras_semanas_get",
+    "parameters": [
+     {
+      "name": "desde",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Desde"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SemanaCompras"
+         },
+         "title": "Response Semanas Compras Semanas Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/compras/instituciones/{slug}": {
    "get": {
     "summary": "Institucion",
@@ -219,34 +264,18 @@
     }
    }
   },
-  "/asamblea/fotos/{slug}": {
+  "/asamblea/votaciones": {
    "get": {
-    "summary": "Foto",
-    "operationId": "foto_asamblea_fotos__slug__get",
-    "parameters": [
-     {
-      "name": "slug",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "title": "Slug"
-      }
-     }
-    ],
+    "summary": "Votaciones",
+    "description": "Every plenary session and vote. One letter per deputy keeps 250,000 votes in about 1 MB.",
+    "operationId": "votaciones_asamblea_votaciones_get",
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
-       "image/webp": {}
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
+         "$ref": "#/components/schemas/Votaciones"
         }
        }
       }
@@ -523,9 +552,9 @@
       ],
       "title": "Correo"
      },
-     "tiene_foto": {
+     "activo": {
       "type": "boolean",
-      "title": "Tiene Foto"
+      "title": "Activo"
      },
      "intervenciones": {
       "items": {
@@ -543,7 +572,7 @@
      "provincia",
      "profesion",
      "correo",
-     "tiene_foto",
+     "activo",
      "intervenciones"
     ],
     "title": "Diputado"
@@ -958,6 +987,72 @@
     ],
     "title": "Punto"
    },
+   "SemanaCompras": {
+    "properties": {
+     "inicio": {
+      "type": "string",
+      "format": "date",
+      "title": "Inicio"
+     },
+     "contratos": {
+      "type": "integer",
+      "title": "Contratos"
+     },
+     "monto": {
+      "type": "integer",
+      "title": "Monto"
+     },
+     "mayores": {
+      "items": {
+       "$ref": "#/components/schemas/Contrato"
+      },
+      "type": "array",
+      "title": "Mayores"
+     }
+    },
+    "type": "object",
+    "required": [
+     "inicio",
+     "contratos",
+     "monto",
+     "mayores"
+    ],
+    "title": "SemanaCompras"
+   },
+   "Sesion": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "tipo": {
+      "type": "string",
+      "title": "Tipo"
+     },
+     "numero": {
+      "type": "integer",
+      "title": "Numero"
+     },
+     "fecha": {
+      "type": "string",
+      "format": "date",
+      "title": "Fecha"
+     },
+     "asistencia": {
+      "type": "string",
+      "title": "Asistencia"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "tipo",
+     "numero",
+     "fecha",
+     "asistencia"
+    ],
+    "title": "Sesion"
+   },
    "TipoCambio": {
     "properties": {
      "fecha": {
@@ -1070,6 +1165,110 @@
      "url"
     ],
     "title": "Veto"
+   },
+   "Votacion": {
+    "properties": {
+     "sesion": {
+      "type": "string",
+      "title": "Sesion"
+     },
+     "orden": {
+      "type": "integer",
+      "title": "Orden"
+     },
+     "propuesta": {
+      "type": "string",
+      "title": "Propuesta"
+     },
+     "expediente": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expediente"
+     },
+     "resultado": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resultado"
+     },
+     "anuncio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Anuncio"
+     },
+     "votos": {
+      "type": "string",
+      "title": "Votos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sesion",
+     "orden",
+     "propuesta",
+     "expediente",
+     "resultado",
+     "anuncio",
+     "votos"
+    ],
+    "title": "Votacion"
+   },
+   "Votaciones": {
+    "properties": {
+     "diputados": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Diputados"
+     },
+     "sesiones": {
+      "items": {
+       "$ref": "#/components/schemas/Sesion"
+      },
+      "type": "array",
+      "title": "Sesiones"
+     },
+     "votaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Votacion"
+      },
+      "type": "array",
+      "title": "Votaciones"
+     },
+     "expedientes": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Expedientes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "diputados",
+     "sesiones",
+     "votaciones",
+     "expedientes"
+    ],
+    "title": "Votaciones"
    }
   }
  }

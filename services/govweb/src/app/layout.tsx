@@ -9,8 +9,8 @@ const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], varia
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cr-gov.conocimiento.workers.dev"),
-  title: { default: "GobiernoCR: en qué gasta y qué hace el Estado", template: "%s | GobiernoCR" },
-  description: "Presupuesto, contrataciones, Asamblea y gabinete de Costa Rica con datos oficiales que se actualizan dos veces por semana.",
+  title: { default: "GobiernoCR: datos públicos del Estado costarricense", template: "%s | GobiernoCR" },
+  description: "Presupuesto, contrataciones, Asamblea y gabinete de Costa Rica con su fuente. Se actualizan dos veces por semana.",
   openGraph: { locale: "es_CR", type: "website", siteName: "GobiernoCR" },
 };
 

@@ -22,7 +22,7 @@ function Personas({ lista }: { lista: Jerarca[] }) {
               {p.final && <span className="block text-sm">hasta el {p.final.toLowerCase()}</span>}
             </p>
           ))}
-          {personas!.every((p) => p.final) && <p className="mt-1 text-sm font-semibold text-rojo">La fuente no indica reemplazo</p>}
+          {personas!.every((p) => p.final) && <p className="mt-1 text-sm">La fuente no indica reemplazo</p>}
         </li>
       ))}
     </ul>
@@ -33,13 +33,11 @@ export default async function Gobierno() {
   const jerarcas = await api.gobierno();
   const grupo = (g: string) => jerarcas.filter((j) => j.grupo === g);
   const [presidenta, ...vices] = grupo("presidencia");
-  const salidas = jerarcas.filter((j) => j.grupo !== "presidencia" && j.final).length;
   return (
     <>
-      <Encabezado titulo={`${presidenta.nombre} gobierna desde el ${presidenta.inicio}`}>
+      <Encabezado titulo="Gobierno 2026-2030">
         <p>
-          Con {vices.map((v) => v.nombre).join(" y ")} en las vicepresidencias.
-          {salidas > 0 && ` ${salidas} jerarcas han dejado su cargo desde entonces.`}
+          Presidencia: {presidenta.nombre}, desde el {presidenta.inicio}. Vicepresidencias: {vices.map((v) => v.nombre).join(" y ")}.
         </p>
       </Encabezado>
       <Seccion titulo="Ministerios">
@@ -51,7 +49,7 @@ export default async function Gobierno() {
           Wikipedia, con referencias a La Gaceta (CC BY-SA)
         </Fuente>
       </Seccion>
-      <Seccion titulo="Cómo está organizado el Estado" intro={<p>Las principales instituciones. Las que tienen enlace llevan a su sitio oficial.</p>}>
+      <Seccion titulo="Estructura del Estado" intro={<p>Las principales instituciones. Las que tienen enlace llevan a su sitio oficial.</p>}>
         <Estructura />
       </Seccion>
     </>

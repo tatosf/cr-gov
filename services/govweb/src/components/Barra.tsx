@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { normal } from "@/lib/formato";
 
 const PAGINAS = [
+  ["/ciudad", "Ciudad"],
+  ["/vote", "Vote usted"],
   ["/presupuesto", "Presupuesto"],
   ["/contrataciones", "Contrataciones"],
   ["/asamblea", "Asamblea"],

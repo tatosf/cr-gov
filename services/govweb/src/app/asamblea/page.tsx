@@ -1,21 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FuenteActas } from "@/components/FuenteActas";
+import { TablaDiputados } from "@/components/TablaDiputados";
 import { Encabezado, Fuente, Nota, Seccion } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fecha, numero } from "@/lib/formato";
-import { partido, porPartido } from "@/lib/nombres";
+import { partido } from "@/lib/nombres";
+import { resumir } from "@/lib/votos";
 
 export const metadata: Metadata = {
   title: "Asamblea Legislativa 2026-2030",
-  description: "Las 57 diputaciones, las leyes aprobadas en este periodo y los vetos del Ejecutivo desde 2022.",
+  description: "Asistencia y votos de las 57 diputaciones, las leyes aprobadas en este periodo y los vetos del Ejecutivo desde 2022.",
 };
 
 export default async function PaginaAsamblea() {
-  const asamblea = await api.asamblea();
+  const [asamblea, v] = await Promise.all([api.asamblea(), api.votaciones()]);
   return (
     <>
-      <Encabezado titulo={`${asamblea.diputados.length} personas hacen las leyes hasta 2030`}>
+      <Encabezado titulo="Asamblea Legislativa 2026-2030">
         <p>
+          {asamblea.diputados.filter((d) => d.activo).length} diputaciones{" · "}
+          <Link href="/asamblea/votaciones" className="underline underline-offset-3">
+            {numero(v.votaciones.length)} votaciones
+          </Link>
+          {" · "}
+          <Link href="/asamblea/asistencia" className="underline underline-offset-3">
+            asistencia a {v.sesiones.length} sesiones
+          </Link>
+          {" · "}
           <a href="#leyes" className="underline underline-offset-3">
             {asamblea.leyes.length} leyes en este periodo
           </a>
@@ -26,32 +38,22 @@ export default async function PaginaAsamblea() {
         </p>
       </Encabezado>
 
-      {porPartido(asamblea.diputados).map(({ sigla, diputados }) => (
-        <section key={sigla} className="ancho pt-10">
-          <h2 className="flex items-center gap-3 text-2xl font-bold">
-            <i aria-hidden className="size-5 rounded-full" style={{ background: partido(sigla).color }} />
-            {partido(sigla).nombre} ({diputados.length})
-          </h2>
-          <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {diputados.map((x) => (
-              <li key={x.slug}>
-                <Link href={`/asamblea/${x.slug}`} className="group block">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static site, photos are already small */}
-                  {x.tiene_foto && <img src={`/fotos/${x.slug}.webp`} alt="" loading="lazy" className="aspect-[4/5] w-full bg-hielo object-cover object-top" />}
-                  <span className="mt-2 block leading-snug font-semibold group-hover:underline">{x.nombre}</span>
-                  <span className="text-sm text-gris">{x.provincia}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <div className="ancho">
+      <Seccion titulo="Asistencia y votos por diputación" intro={<p>Sesiones del Plenario del {fecha(v.sesiones.at(-1)!.fecha)} al {fecha(v.sesiones[0].fecha)}. Toque un nombre para ver cada fecha y cada voto.</p>}>
+        <TablaDiputados
+          filas={asamblea.diputados.map((d) => ({
+            slug: d.slug,
+            nombre: d.nombre,
+            partido: partido(d.partido).nombre,
+            color: partido(d.partido).color,
+            provincia: d.provincia,
+            ...resumir(v, d.slug, d.activo),
+          }))}
+        />
         <Nota>
-          La asistencia y las votaciones de cada diputación no aparecen aquí porque la Asamblea no las publica en un formato que se pueda leer: el
-          último registro de asistencia estructurado es de 2019 y las votaciones son PDF escaneados.
+          Los datos salen de las listas de cada acta, que no indica el motivo de una ausencia: puede ser un permiso, una incapacidad, una gira oficial u otro. “No votó” y “No aparece en la votación” son dos listas distintas del acta.
         </Nota>
-      </div>
+        <FuenteActas csv="votaciones" />
+      </Seccion>
 
       <Seccion titulo="Leyes de este periodo" id="leyes" intro={<p>Resúmenes redactados por la Asamblea Legislativa.</p>}>
         <ol className="border-t border-tinta">
