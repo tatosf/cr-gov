@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Encabezado, Seccion } from "@/components/ui";
 import { api } from "@/lib/api";
-import { fecha } from "@/lib/formato";
+import { dia, fecha } from "@/lib/formato";
 
 export const metadata: Metadata = {
   title: "Datos y metodología",
@@ -14,7 +14,7 @@ const FUENTES = [
   { clave: "gabinete", nombre: "Gabinete", origen: "Wikipedia, con referencias a La Gaceta", url: "https://es.wikipedia.org/wiki/Anexo:Gabinete_de_Laura_Fern%C3%A1ndez_Delgado" },
   { clave: "economia", nombre: "Indicadores anuales", origen: "Banco Mundial", url: "https://data.worldbank.org/country/costa-rica" },
   { clave: "tipo-cambio", nombre: "Tipo de cambio", origen: "Ministerio de Hacienda", url: "https://api.hacienda.go.cr/indicadores/tc" },
-  { clave: "presupuesto", nombre: "Presupuesto", origen: "Ley 10.996, Asamblea Legislativa", url: "https://www.asamblea.go.cr/" },
+  { clave: "presupuesto", nombre: "Presupuesto", origen: "Ley de presupuesto, Asamblea Legislativa", url: "https://www.asamblea.go.cr/" },
 ];
 
 const FALTA = [
@@ -45,7 +45,7 @@ export default async function Datos() {
                   </a>
                 </div>
                 <p className="text-sm">
-                  {e?.actualizado ? `Actualizado el ${fecha(e.actualizado)}` : "Sin actualizar"}
+                  {e?.actualizado ? `Actualizado el ${fecha(dia(e.actualizado))}` : "Sin actualizar"}
                   {e?.error && <span className="block font-semibold text-rojo">Falló la última consulta</span>}
                 </p>
                 <a href={`/descargas/${f.clave === "tipo-cambio" ? "economia" : f.clave}.json`} download className="enlace text-sm md:text-right">

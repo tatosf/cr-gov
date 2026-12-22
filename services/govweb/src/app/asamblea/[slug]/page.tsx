@@ -30,7 +30,7 @@ export default async function PaginaDiputado({ params }: Props) {
         </p>
       </Encabezado>
       <div className="ancho grid gap-10 pt-10 md:grid-cols-[15rem_1fr]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- sitio estático, la foto ya viene reducida */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- static site, photos are already small */}
         {d.tiene_foto && <img src={`/fotos/${d.slug}.webp`} alt={`Fotografía de ${d.nombre}`} className="w-full max-w-60 bg-hielo" />}
         <div>
           <dl className="space-y-4">

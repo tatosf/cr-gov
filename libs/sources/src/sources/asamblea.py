@@ -1,15 +1,20 @@
 """Asamblea Legislativa, through its public SharePoint lists."""
 
 import io
+import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import quote
 
+import httpx
 from PIL import Image, ImageOps
 
-from .http import fetch, require
+from .http import SourceError, fetch, require
 from .text import plain, sentence, slug
+
+log = logging.getLogger(__name__)
 
 SITE = "https://www.asamblea.go.cr"
 FIRST_LAW = 10949  # first law after 1 May 2026
@@ -45,7 +50,8 @@ class Law:
 @dataclass(frozen=True)
 class Veto:
     expediente: str
-    fecha: str
+    fecha: str | None  # None when the file does not say it
+    subido: str
     tema: str | None
     url: str
 
@@ -57,13 +63,16 @@ class Assembly:
     vetos: list[Veto]
 
 
-def _list(site: str, title: str, **query: str) -> list[dict]:
+def _list(site: str, title: str, **query: str) -> list[dict[str, Any]]:
     res = fetch(
         f"{SITE}/{site}/_api/web/lists/getbytitle('{title}')/items",
         params={f"${k}": v for k, v in query.items()},
         headers={"Accept": "application/json;odata=nometadata"},
     )
-    return res.json()["value"]
+    body = res.json()
+    require("odata.nextLink" not in body, f"{title} has more items than we asked for")
+    items: list[dict[str, Any]] = body["value"]
+    return items
 
 
 def _link(path: str) -> str:
@@ -82,7 +91,7 @@ def month_from_filename(name: str) -> str | None:
         return f"20{m[2]}-{m[1]}"
     month = next((i for i, m in enumerate(MONTHS, 1) if m in n), None)
     year = re.search(r"20\d\d", n)
-    return f"{year[0] if year else '2026'}-{month:02}" if month else None
+    return f"{year[0]}-{month:02}" if month and year else None
 
 
 def parse_veto(path: str, created: str) -> Veto:
@@ -96,10 +105,15 @@ def parse_veto(path: str, created: str) -> Veto:
     topic = " ".join(re.sub(r"[()]", " ", topic).split())
     return Veto(
         expediente=f"{number[1]}.{number[2]}" if number else "",
-        fecha=f"{d[3]}-{int(d[2]):02}-{int(d[1]):02}" if d else created[:10],
+        fecha=f"{d[3]}-{int(d[2]):02}-{int(d[1]):02}" if d else None,
+        subido=created[:10],
         tema=topic[:1].upper() + topic[1:] or None,
         url=_link(path),
     )
+
+
+def when(veto: Veto) -> str:
+    return veto.fecha or veto.subido
 
 
 def _photo(url: str | None) -> bytes | None:
@@ -108,8 +122,8 @@ def _photo(url: str | None) -> bytes | None:
     try:
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(fetch(url).content)))
         img = ImageOps.fit(img.convert("RGB"), (320, 400), centering=(0.5, 0))
-    except Exception as e:  # a missing photo must not stop the update
-        print(f"photo {url}: {e}")
+    except (httpx.HTTPError, SourceError, OSError) as e:  # a missing photo must not stop the update
+        log.warning("Photo %s: %s", url, e)
         return None
     out = io.BytesIO()
     img.save(out, "WEBP", quality=75)
@@ -126,7 +140,7 @@ def fetch_assembly() -> Assembly:
             top="200",
         )
         speeches = pool.submit(_list, "Diputados", "intervenciones_2026_2030", select="DiputadoId,FileRef", top="5000")
-        laws = pool.submit(_list, "glcp", "res_de_leyes", orderby="Id desc", top="400")
+        laws = pool.submit(_list, "glcp", "res_de_leyes", orderby="Id desc", top="5000")
         vetoes = pool.submit(_list, "glcp", "vetos", select="FileRef,Created", top="500")
         active = [d for d in people.result() if d.get("Activo") is not False]
         require(50 <= len(active) <= 60, f"The Asamblea returned {len(active)} deputies")
@@ -134,7 +148,7 @@ def fetch_assembly() -> Assembly:
         # Their server refuses to show photos on other websites, so we keep reduced copies.
         photos = list(pool.map(lambda d: _photo((d.get("Foto") or {}).get("Url")), active))
 
-    def deputy(d: dict, foto: bytes | None) -> Deputy:
+    def deputy(d: dict[str, Any], foto: bytes | None) -> Deputy:
         mine = [s["FileRef"] for s in speeches.result() if s["DiputadoId"] == d["Id"]]
         return Deputy(
             slug=slug(d["Title"]),
@@ -160,9 +174,11 @@ def fetch_assembly() -> Assembly:
                 resumen=plain(item.get("Resumen_x0020_de_x0020_la_x0020_")),
                 vigencia=plain(item.get("Observaciones")).replace("*", ""),
             )
-    parsed = sorted((parse_veto(v["FileRef"], v["Created"]) for v in vetoes.result()), key=lambda v: v.fecha)
+    parsed = [parse_veto(v["FileRef"], v["Created"]) for v in vetoes.result()]
+    recent = sorted((v for v in parsed if when(v) >= "2022-05-08"), key=when)
+    require(all(v.expediente for v in recent), "A veto file has no file number")
     return Assembly(
         diputados=[deputy(d, foto) for d, foto in zip(active, photos, strict=True)],
         leyes=list(by_number.values()),
-        vetos=list({v.expediente: v for v in parsed if v.fecha >= "2022-05-08"}.values()),
+        vetos=list({v.expediente: v for v in recent}.values()),  # some were uploaded twice
     )

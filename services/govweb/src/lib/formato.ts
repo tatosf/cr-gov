@@ -22,7 +22,10 @@ export function fecha(iso: string, corta = false): string {
   return `${d ? `${d} de ` : ""}${mes} de ${a}`;
 }
 
-/** Minúsculas y sin tildes, para comparar textos al buscar. */
+/** Costa Rican date of an instant: "2026-12-22T03:00:00Z" → "2026-12-21" */
+export const dia = (instante: string) => new Date(instante).toLocaleDateString("sv-SE", { timeZone: "America/Costa_Rica" });
+
+/** Lowercase without accents, to compare text when searching. */
 export const normal = (s: string) =>
   s
     .normalize("NFD")
@@ -31,7 +34,7 @@ export const normal = (s: string) =>
 
 export function csv(filas: Record<string, string | number>[]): string {
   const celda = (v: string | number) => {
-    // Un texto que empieza con = + - @ se ejecutaría como fórmula en Excel.
+    // Excel would run text starting with = + - @ as a formula.
     const s = typeof v === "string" && /^[=+\-@]/.test(v) ? `'${v}` : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };

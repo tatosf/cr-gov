@@ -3,7 +3,7 @@ import { partido } from "@/lib/nombres";
 
 export const dynamic = "force-static";
 
-/** Índice del buscador: n = nombre, t = tipo, u = dirección. */
+/** Search index: n = name, t = type, u = address. */
 export async function GET() {
   const [asamblea, compras] = await Promise.all([api.asamblea(), api.compras()]);
   return Response.json([

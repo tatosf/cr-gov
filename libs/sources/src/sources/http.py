@@ -1,6 +1,7 @@
 import ssl
 import time
 from pathlib import Path
+from typing import Any
 
 import certifi
 import httpx
@@ -26,7 +27,7 @@ def require(condition: bool, message: str) -> None:
         raise SourceError(message)
 
 
-def fetch(url: str, *, method: str = "GET", **kwargs) -> httpx.Response:
+def fetch(url: str, *, method: str = "GET", **kwargs: Any) -> httpx.Response:
     """Request with three attempts. Temporal retries whole sources; this covers one flaky call among many."""
     for attempt in range(3):
         time.sleep(1.5 * attempt)

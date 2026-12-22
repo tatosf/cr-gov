@@ -2,12 +2,15 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
+from psycopg import Connection
+from psycopg_pool import ConnectionPool
 from sources.text import fold
 
 from . import db, models
 
-type Params = tuple | dict[str, Any] | None
+type Row = dict[str, Any]
+type Params = tuple[Any, ...] | Row | None
 
 
 @asynccontextmanager
@@ -27,13 +30,13 @@ class Reader:
     """
 
     def __init__(self, request: Request) -> None:
-        self._pool = request.app.state.pool
+        self._pool: ConnectionPool[Connection[Row]] = request.app.state.pool
 
-    def all(self, query: str, params: Params = None) -> list[dict[str, Any]]:
+    def all(self, query: str, params: Params = None) -> list[Row]:
         with self._pool.connection() as conn:
             return conn.execute(query, params).fetchall()
 
-    def one(self, query: str, params: Params = None) -> dict[str, Any] | None:
+    def one(self, query: str, params: Params = None) -> Row | None:
         with self._pool.connection() as conn:
             return conn.execute(query, params).fetchone()
 
@@ -52,20 +55,22 @@ def health(read: Db) -> dict[str, bool]:
 
 
 @app.get("/compras", response_model=models.Compras)
-def compras(read: Db):
-    totals = read.one(
+def compras(read: Db) -> Row:
+    [totals] = read.all(
         """select max(fecha) as ultima_adjudicacion, count(distinct proveedor_cedula) as total_proveedores
         from crgov.adjudicaciones"""
     )
     if not totals["ultima_adjudicacion"]:
-        raise HTTPException(503, "No data yet")
-    # Months missing in the source are returned with zero lines.
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "No data yet")
+    # Months missing in the source are returned with zero lines. The series ends at the last award: a new year
+    # starts with weeks of no data, which would read as zero spending.
     months = read.all(
         """select to_char(m, 'YYYY-MM') as mes, coalesce(round(sum(monto)), 0) as monto,
           coalesce(sum(lineas), 0) as lineas
-        from generate_series('2023-01-01'::timestamp, now()::timestamp, interval '1 month') m
+        from generate_series('2023-01-01'::timestamp, %s::timestamp, interval '1 month') m
         left join crgov.adjudicaciones a on a.fecha >= m and a.fecha < m + interval '1 month'
-        group by m order by m"""
+        group by m order by m""",
+        (totals["ultima_adjudicacion"],),
     )
     institutions = read.all(
         f"""select i.slug, i.cedula, i.nombre, round(sum(a.monto)) as total, {YEARS} as anios
@@ -89,9 +94,10 @@ def contratos(
     mes: Annotated[str | None, Query(pattern=r"^20\d\d-(0[1-9]|1[0-2])$")] = None,
     limite: Annotated[int, Query(ge=1, le=500)] = 20,
     desde: Annotated[int, Query(ge=0, le=100_000)] = 0,
-):
+) -> Row:
     """Contracts from largest to smallest. Every word in `q` must appear."""
-    where, params = ["true"], {"limit": limite, "offset": desde}
+    where = ["true"]
+    params: Row = {"limit": limite, "offset": desde}
     for i, word in enumerate(fold(q).split()[:8]):
         where.append(f"busqueda like %(w{i})s")
         params[f"w{i}"] = "%" + word.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_") + "%"
@@ -105,18 +111,18 @@ def contratos(
         where.append("to_char(fecha, 'YYYY-MM') = %(mes)s")
         params["mes"] = mes
     condition = " and ".join(where)
-    total = read.one(f"select count(*) as n from crgov.contratos where {condition}", params)["n"]
+    [count] = read.all(f"select count(*) as n from crgov.contratos where {condition}", params)
     rows = read.all(
         f"""select procedimiento, descripcion, institucion, slug, proveedor, tipo, fecha, round(monto) as monto
         from crgov.contratos where {condition}
         order by crgov.contratos.monto desc, procedimiento, proveedor limit %(limit)s offset %(offset)s""",
         params,
     )
-    return {"total": total, "contratos": rows}
+    return {"total": count["n"], "contratos": rows}
 
 
 @app.get("/compras/instituciones/{slug}", response_model=models.Institucion)
-def institucion(read: Db, slug: str):
+def institucion(read: Db, slug: str) -> Row:
     row = read.one(
         f"""select i.cedula, i.slug, i.nombre, {YEARS} as anios,
           (select round(sum(monto)) from crgov.adjudicaciones where institucion_cedula = i.cedula) as total
@@ -124,7 +130,7 @@ def institucion(read: Db, slug: str):
         (slug,),
     )
     if not row:
-        raise HTTPException(404, "Institution not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Institution not found")
     types = read.all(
         """select tipo as nombre, round(sum(monto)) as monto from crgov.adjudicaciones
         where institucion_cedula = %s group by tipo order by monto desc""",
@@ -140,7 +146,7 @@ def institucion(read: Db, slug: str):
 
 
 @app.get("/asamblea", response_model=models.Asamblea)
-def asamblea(read: Db):
+def asamblea(read: Db) -> Row:
     deputies = read.all(
         """select slug, nombre, partido, provincia, profesion, correo, foto is not null as tiene_foto,
           coalesce((select jsonb_agg(jsonb_build_object('mes', mes, 'url', url) order by mes desc nulls last)
@@ -148,7 +154,7 @@ def asamblea(read: Db):
         from crgov.diputados order by slug"""
     )
     laws = read.all("select * from crgov.leyes order by numero desc")
-    vetoes = read.all("select * from crgov.vetos order by fecha desc")
+    vetoes = read.all("select * from crgov.vetos order by coalesce(fecha, subido) desc")
     return {"diputados": deputies, "leyes": laws, "vetos": vetoes}
 
 
@@ -156,18 +162,18 @@ def asamblea(read: Db):
 def foto(read: Db, slug: str) -> Response:
     row = read.one("select foto from crgov.diputados where slug = %s", (slug,))
     if not row or not row["foto"]:
-        raise HTTPException(404, "Photo not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
     return Response(row["foto"], media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/gobierno", response_model=list[models.Jerarca])
-def gobierno(read: Db):
+def gobierno(read: Db) -> list[Row]:
     return read.all("select * from crgov.jerarcas order by grupo, orden")
 
 
 @app.get("/economia", response_model=models.Economia)
-def economia(read: Db):
-    series: dict[str, list] = {}
+def economia(read: Db) -> Row:
+    series: dict[str, list[Row]] = {}
     for r in read.all("select * from crgov.indicadores order by clave, anio"):
         series.setdefault(r["clave"], []).append(r)
     return {
@@ -177,11 +183,11 @@ def economia(read: Db):
 
 
 @app.get("/presupuesto", response_model=models.Presupuesto)
-def presupuesto(read: Db):
+def presupuesto(read: Db) -> Row:
     """Latest budget law."""
     row = read.one("select * from crgov.presupuestos order by anio desc limit 1")
     if not row:
-        raise HTTPException(503, "No data yet")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "No data yet")
     lines = read.all(
         "select * from crgov.presupuesto_instituciones where anio = %s order by aprobado desc", (row["anio"],)
     )
@@ -189,5 +195,5 @@ def presupuesto(read: Db):
 
 
 @app.get("/fuentes", response_model=list[models.Fuente])
-def fuentes(read: Db):
+def fuentes(read: Db) -> list[Row]:
     return read.all("select * from crgov.fuentes order by clave")

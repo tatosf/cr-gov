@@ -38,7 +38,7 @@ export function Barra() {
       .catch(() => setFallo(true));
   }
 
-  // En el teléfono el menú se desplaza: que la sección actual siempre se vea.
+  // The menu scrolls on phones: keep the current section in view.
   useEffect(() => {
     const menu = document.getElementById("menu");
     const actual = menu?.querySelector<HTMLElement>("[aria-current=page]");

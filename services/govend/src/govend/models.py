@@ -87,7 +87,8 @@ class Ley(BaseModel):
 
 class Veto(BaseModel):
     expediente: str
-    fecha: date
+    fecha: date | None
+    subido: date
     tema: str | None
     url: str
 

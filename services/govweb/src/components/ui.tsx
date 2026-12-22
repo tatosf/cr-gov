@@ -50,7 +50,7 @@ export function Cifras({ datos }: { datos: { valor: string; texto: ReactNode }[]
   );
 }
 
-/** Barras horizontales: nombre, valor y una barra proporcional al mayor. */
+/** Horizontal bars, relative to the largest. */
 export function Barras({ datos }: { datos: { nombre: ReactNode; monto: number; clave: string }[] }) {
   const max = Math.max(...datos.map((d) => d.monto));
   return (

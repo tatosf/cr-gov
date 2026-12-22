@@ -10,7 +10,7 @@ function rama(padre: string | null): Nodo[] {
 const RADIO = 330;
 const punto = (n: HierarchyPointNode<Nodo>) => [n.y * Math.cos(n.x - Math.PI / 2), n.y * Math.sin(n.x - Math.PI / 2)];
 
-/** Estructura del Estado: árbol radial en pantallas grandes, lista en el teléfono. */
+/** The State's structure: radial tree on large screens, list on phones. */
 export function Estructura() {
   const ramas = rama(null);
   const raiz = tree<Nodo>()

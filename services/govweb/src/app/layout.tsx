@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import { Barra } from "@/components/Barra";
 import { api } from "@/lib/api";
-import { fecha } from "@/lib/formato";
+import { dia, fecha } from "@/lib/formato";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               GobiernoCR es un proyecto ciudadano y de código abierto. No pertenece al Gobierno de Costa Rica ni a ningún partido.
             </p>
             <p className="md:text-right">
-              {actualizado && <>Última actualización: {fecha(actualizado)}. </>}
+              {actualizado && <>Última actualización: {fecha(dia(actualizado))}. </>}
               Contratos hasta el {fecha(compras.ultima_adjudicacion)}.
               <br />
               <a href="https://github.com/tatosf/cr-gov" className="underline underline-offset-3">

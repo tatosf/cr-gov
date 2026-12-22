@@ -14,7 +14,7 @@ from govend import db, store
 from govend.api import app
 from govend.workflows import TASK_QUEUE, UpdateData
 from psycopg.conninfo import make_conninfo
-from sources.asamblea import Assembly, Deputy
+from sources.asamblea import Assembly, Deputy, Veto
 from sources.sicop import AwardLine
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
@@ -72,6 +72,7 @@ def test_awards_are_replaced_and_searchable(conn):
         compras = client.get("/compras").json()
         months = {m["mes"]: m["monto"] for m in compras["meses"]}
         assert (months["2026-11"], months["2026-12"], months["2023-01"]) == (151, 110, 0)
+        assert max(months) == "2026-12", "months after the last award would read as zero spending"
         assert [i["slug"] for i in compras["instituciones"]] == ["instituto-electrico-nacional", "otro"]
 
         found = client.get("/compras/contratos", params={"q": "BOTAS electrico"}).json()
@@ -103,6 +104,17 @@ def test_missing_photo_keeps_previous_one(conn):
     store.save_assembly(conn, assembly(None))
     with TestClient(app) as client:
         assert client.get("/asamblea/fotos/ana").content == b"webp"
+
+
+def test_veto_without_date_says_when_it_was_uploaded(conn):
+    vetoes = [
+        Veto("24.207", None, "2025-02-28", "Vuelos", "https://x/1"),
+        Veto("22.817", "2025-05-06", "2025-05-07", "Pensiones", "https://x/2"),
+    ]
+    store.save_assembly(conn, Assembly([], [], vetoes))
+    with TestClient(app) as client:
+        found = client.get("/asamblea").json()["vetos"]
+    assert [(v["fecha"], v["subido"]) for v in found] == [("2025-05-06", "2025-05-07"), (None, "2025-02-28")]
 
 
 def test_error_keeps_date_of_last_good_update(conn):

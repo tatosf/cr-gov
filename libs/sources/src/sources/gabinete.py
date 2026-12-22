@@ -36,8 +36,8 @@ def parse_table(wiki: str) -> list[Official]:
     for block in re.split(r"\n\|-[^\n]*", wiki):
         cells = []
         for c in re.split(r"\n\|(?!\})", block)[1:]:
-            attr = re.match(r'\s*((?:\w+="[^"]*"\s*)+)\|', c)
-            cells.append((attr[1] if attr else "", c[attr.end() :] if attr else c))
+            m = re.match(r'\s*((?:\w+="[^"]*"\s*)+)\|', c)
+            cells.append((m[1] if m else "", c[m.end() :] if m else c))
         if len(cells) < 3:
             continue
         if remaining > 0:
