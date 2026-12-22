@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es-CR"><head><meta charset="utf-8">
+<title>Arquitectura de GobiernoCR</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@88..100,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1024);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#565d73,#a9b2cf);--line:light-dark(#d9dce5,#2a3558);--soft:light-dark(#eaeefb,#121b3a);--blue:light-dark(#00247d,#0b2f94);--link:light-dark(#00247d,#a9bfff);--red:light-dark(#ce1126,#ff6b7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(32px,5vw,68px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1160px;margin-inline:auto}
+h1,h2{font-stretch:88%;font-weight:800;line-height:1.05;text-wrap:balance;margin-top:0}
+h1{font-size:clamp(32px,5.4vw,52px);margin-bottom:14px}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:10px}
+h3{font-size:18px;line-height:1.25;margin:0 0 4px}
+p{margin:0 0 12px}p.in{max-width:66ch;color:var(--mute);margin-bottom:26px}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid #7f9dff;outline-offset:2px}
+code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+header{background:var(--blue);color:#fff}
+header>p{max-width:62ch;font-size:18px;color:#dfe6ff}
+#sim{display:grid;grid-template-columns:minmax(0,1.05fr) 28px minmax(0,1fr) 28px minmax(0,1.1fr);margin-top:28px;align-items:stretch}
+#sim h3{font-size:15px;font-weight:600;color:#dfe6ff;margin-bottom:10px}
+#src button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;margin-bottom:6px;padding:6px 12px;border:0;background:#fff;color:#0e1530;font:600 15px/1.2 Archivo,system-ui,sans-serif;text-align:left;cursor:pointer}
+#src button small{font-weight:400;font-size:13px;color:#565d73}
+#src button[aria-pressed=true]{background:#ce1126;color:#fff}#src button[aria-pressed=true] small{color:#fff}
+.ar{display:grid;place-items:center;font-size:22px;color:#a9bfff}
+#pipe{display:flex;flex-direction:column}
+#pipe ol{list-style:none;margin:0 0 6px;padding:0;flex:1;display:flex;flex-direction:column;gap:6px}
+#pipe li{flex:1;background:#1c43a8;padding:9px 12px;font-size:14px;line-height:1.35;color:#dfe6ff}#pipe b{display:block;color:#fff;font-size:15px}
+#out{display:flex;flex-direction:column}
+#page{flex:1;background:#fff;color:#0e1530;padding:14px 16px;margin-bottom:6px}
+#page p{margin:0 0 8px;font-weight:700}
+#page div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #d9dce5;padding:7px 0;font-size:14px;line-height:1.3}
+#page span:last-child{text-align:right;color:#565d73}#page .old span:last-child{color:#b30d20;font-weight:600}
+#msg{min-height:3.1em;margin:16px 0 0;font-size:16px;color:#fff}
+.steps{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) minmax(0,1fr);gap:6px 32px;padding:18px 0;border-bottom:1px solid var(--line)}
+.steps p{margin:0}.steps small{display:block;font-size:14px;color:var(--mute)}
+.steps strong{color:var(--red)}
+.soft{background:var(--soft)}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px}
+.why p{margin:0;max-width:52ch}
+.zero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px 56px;align-items:center}
+.zero big{display:block;font-size:clamp(88px,15vw,176px);font-weight:800;line-height:.9;color:var(--red);font-stretch:88%}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}th{font-weight:600}thead th{font-size:14px;color:var(--mute);font-weight:400}
+.lim{margin:0;padding-left:20px;max-width:74ch}.lim li{margin-bottom:10px}
+footer{background:var(--blue);color:#fff}footer a{color:#fff}footer p{margin:0}
+@media(max-width:820px){#sim{grid-template-columns:minmax(0,1fr)}.ar{height:34px;rotate:90deg}.steps li,.zero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.why{grid-template-columns:minmax(0,1fr)}th,td{padding-right:8px;font-size:14px}.code th,.code td{display:block;font-size:16px}.code th{border:0;padding-bottom:0}.code td{padding-top:2px}}
+</style></head><body>
+<header>
+<h1>Seis fuentes públicas se convierten en una página, dos veces por semana</h1>
+<p>GobiernoCR reúne en qué gasta y qué hace el Estado costarricense. Esto es lo que pasa por dentro. Toque una fuente para hacerla fallar y vea qué le llega a la gente.</p>
+<div id="sim">
+<div><h3>Fuentes públicas</h3><div id="src"></div></div>
+<div class="ar" aria-hidden="true">→</div>
+<div id="pipe"><h3>Trabajo en GitHub Actions, lunes y jueves</h3><ol>
+<li><b>Temporal</b>lee las seis a la vez y reintenta</li>
+<li><b>Supabase</b>guarda cada fuente completa, o no la toca</li>
+<li><b>FastAPI</b>entrega los datos al sitio</li>
+<li><b>Next.js</b>los convierte en páginas fijas</li></ol></div>
+<div class="ar" aria-hidden="true">→</div>
+<div id="out"><h3>Lo que ve la gente, en Cloudflare</h3><div id="page"></div></div>
+</div>
+<p id="msg" role="status"></p>
+</header>
+
+<section>
+<h2>Cada pieza hace una sola cosa</h2>
+<p class="in">Por eso se puede cambiar una sin romper las demás. Si mañana el Banco Mundial cambia su formato, se corrige un archivo.</p>
+<ol class="steps" id="steps"></ol>
+</section>
+
+<section class="soft">
+<h2>Por qué sirve hacerlo así</h2>
+<p class="in">El sitio nombra a personas reales y habla de plata pública. Un número equivocado hace más daño que un espacio vacío.</p>
+<div class="why">
+<div><h3>Cada cifra se puede revisar</h3><p>Todas las secciones enlazan su fuente, y los datos se descargan en JSON o para Excel. Nadie tiene que creernos.</p></div>
+<div><h3>Lo que falta se dice</h3><p>La asistencia y los votos de las diputaciones no se publican en un formato legible. El sitio lo explica en vez de estimarlos.</p></div>
+<div><h3>Una fuente caída no tumba el sitio</h3><p>Se queda el último dato bueno con su fecha, la página de datos muestra la falla y llega un correo.</p></div>
+<div><h3>Aguanta muchas visitas</h3><p>La gente recibe archivos ya hechos. No hay servidor ni base de datos detrás de cada visita que se pueda saturar.</p></div>
+<div><h3>Se mantiene solo</h3><p>Nadie copia números a mano. La única tarea fija es agregar, cada diciembre, la nueva ley de presupuesto.</p></div>
+<div><h3>Cualquiera puede ayudar</h3><p>El código es abierto y arranca con pocos comandos. Las pruebas corren solas en cada propuesta de cambio.</p></div>
+</div>
+</section>
+
+<section>
+<div class="zero">
+<div><big>₡0</big><p>al mes, porque nada queda encendido.</p></div>
+<table><thead><tr><th>Servicio</th><th>Qué es gratis</th><th>Cuánto usamos</th></tr></thead><tbody>
+<tr><th>GitHub Actions</th><td>Sin límite de minutos en repositorios públicos</td><td>Unos minutos por semana</td></tr>
+<tr><th>Supabase</th><td>500 MB; se pausa tras 7 días sin uso</td><td>Unos 50 MB, dos veces por semana</td></tr>
+<tr><th>Cloudflare</th><td>Servir archivos fijos</td><td>Solo archivos fijos</td></tr>
+<tr><th>Temporal</th><td>Es código abierto</td><td>Se enciende y se apaga con el trabajo</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="soft">
+<h2>Dónde está cada cosa en el código</h2>
+<p class="in">Un solo repositorio, para que los datos, la API y el sitio cambien juntos.</p>
+<table class="code"><tbody>
+<tr><th><code>libs/sources</code></th><td>Un lector por fuente. No sabe nada de la base de datos.</td></tr>
+<tr><th><code>services/govend</code></th><td>Python: las tareas de Temporal, la API y las tablas de Supabase.</td></tr>
+<tr><th><code>packages/api-client</code></th><td>Conecta el sitio con la API. Se genera solo, así que ambos siempre coinciden.</td></tr>
+<tr><th><code>services/govweb</code></th><td>El sitio en Next.js.</td></tr>
+<tr><th><code>.github/workflows</code></th><td>Las pruebas de cada cambio y el trabajo que actualiza y publica.</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>Lo que esta arquitectura no resuelve</h2>
+<ul class="lim">
+<li>Los contratos son montos adjudicados, no pagados. En compras según demanda, el gasto final puede ser mucho mayor.</li>
+<li>SICOP no publica las adjudicaciones de enero desde 2024, así que los totales anuales están incompletos.</li>
+<li>El gabinete sale de Wikipedia, que cita La Gaceta. No hay una fuente oficial que un programa pueda leer.</li>
+<li>Si una fuente cambia de formato, esa parte deja de actualizarse hasta que alguien la corrija.</li>
+<li>Los datos pueden tener hasta cuatro días de atraso, más lo que tarde cada institución en publicar.</li>
+</ul>
+</section>
+<footer><p>GobiernoCR es un proyecto ciudadano y no pertenece al Gobierno. <a href="/">Ir al sitio</a> · <a href="https://github.com/tatosf/cr-gov">Código en GitHub</a></p></footer>
+<script>{
+const S=[["Contratos","SICOP"],["Asamblea","Asamblea Legislativa"],["Gabinete","Wikipedia"],["Economía","Banco Mundial"],["Tipo de cambio","Hacienda"],["Presupuesto","Ley de presupuesto"]];
+const off=new Set(),$=i=>document.getElementById(i);
+$("src").innerHTML=S.map(([n,o],i)=>`<button type="button" id="f${i}" aria-pressed="false"><span>${n}</span><small>${o}</small></button>`).join("");
+const draw=()=>{
+  S.forEach(([,o],i)=>{const b=$("f"+i);b.setAttribute("aria-pressed",off.has(i));b.lastChild.textContent=off.has(i)?"Caída":o});
+  $("page").innerHTML="<p>GobiernoCR</p>"+S.map(([n],i)=>`<div class="${off.has(i)?"old":""}"><span>${n}</span><span>${off.has(i)?"Último dato bueno":"Dato de hoy"}</span></div>`).join("");
+  const k=off.size;
+  $("msg").textContent=k?`${k===6?"Las seis fuentes fallaron":k===1?`Falló ${S[[...off][0]][0]}`:`Fallaron ${k} fuentes`} después de tres intentos. ${k===6?"El sitio sigue en línea con los datos anteriores":"Las demás se actualizan igual"}, y llega un correo de aviso.`:"Todo funciona: las seis fuentes se actualizan y el sitio se publica de nuevo."};
+S.forEach((_,i)=>$("f"+i).addEventListener("click",()=>{off.has(i)?off.delete(i):off.add(i);draw()}));
+draw();
+$("steps").innerHTML=[
+["GitHub Actions","el reloj","Arranca todo los lunes y jueves en una computadora prestada, y la apaga al terminar.","No hay que pagar ni cuidar un servidor."],
+["Temporal","el coordinador","Lee las seis fuentes al mismo tiempo, cada una por separado. Si una falla, la intenta tres veces.","Los sitios públicos se caen seguido. Un tropiezo no arruina la actualización."],
+["Lectores","los traductores","Limpian cada fuente: fechas, nombres en mayúsculas, filas repetidas. Si la respuesta viene incompleta, la rechazan.","Es mejor no actualizar que publicar la mitad."],
+["Supabase","la memoria","Una base Postgres. Cada fuente se reemplaza completa en un solo paso.","Nunca queda a medias, y siempre hay un último dato bueno."],
+["FastAPI","la ventanilla","Suma, ordena y entrega los datos. No entrega cédulas de proveedores, porque algunas son de personas.","El sitio nunca toca la base de datos directamente."],
+["Next.js y Cloudflare","la vitrina","Con esos datos se arman cientos de páginas fijas que se reparten desde Cloudflare.","Cargan rápido y siguen en línea aunque todo lo demás esté apagado."]
+].map(([n,r,q,w])=>`<li><div><h3>${n}</h3><small>${r}</small></div><p>${q}</p><p><strong>Ayuda porque:</strong> ${w}</p></li>`).join("");
+}</script>
+</body></html>

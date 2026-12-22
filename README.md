@@ -17,6 +17,8 @@ What the Costa Rican State spends and does, from official data, updated twice a 
 
 ## How it works
 
+[Interactive explanation, in Spanish](https://cr-gov.conocimiento.workers.dev/arquitectura) (source: `services/govweb/public/arquitectura.html`).
+
 ```
 public sources → Temporal worker → Supabase (Postgres) → FastAPI → Next.js build → Cloudflare
 ```

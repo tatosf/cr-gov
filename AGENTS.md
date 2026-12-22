@@ -17,6 +17,7 @@
 - Tables live in the `crgov` schema, which Supabase does not expose. Do not move them to `public`.
 - Never return supplier ids from the API: some belong to people.
 - Do not get around a site's bot blocking.
+- `services/govweb/public/arquitectura.html` explains the architecture to visitors. Update it when the pipeline changes.
 - Everything must keep running on free plans.
 - Never edit an applied migration. Add a new one.
 - Pin GitHub Actions to a full commit SHA. Give a secret only to the step that uses it.
